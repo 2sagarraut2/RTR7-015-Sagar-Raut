@@ -457,7 +457,6 @@ void render(void)
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
 			GL_DEPTH_BUFFER_BIT); // clear depth buffer using previous value specified for depth buffer
 
-	// pyramid
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 

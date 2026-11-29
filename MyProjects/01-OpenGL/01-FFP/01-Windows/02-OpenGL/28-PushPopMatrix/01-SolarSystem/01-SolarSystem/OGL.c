@@ -579,7 +579,7 @@ void uninitialise(void)
 		SR_ghwnd = NULL;
 	}
 
-	//
+	// release quadric
 	if (quadric)
 	{
 		gluDeleteQuadric(quadric);
