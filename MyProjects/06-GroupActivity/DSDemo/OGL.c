@@ -17,7 +17,9 @@
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
 
-GLfloat angleCube = 0.0f;
+// texture variable
+GLuint desktopTexture = 0;
+GLuint keyboardTexture = 0;
 
 // global function declarations
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
@@ -33,6 +35,10 @@ FILE *SR_gpFile = NULL; // global pointer to file
 
 BOOL SR_bActiveWindow = FALSE;		 // to check whether window is active or in focus
 BOOL SR_bEscapeKeyIsPressed = FALSE; // check if escape key is pressed
+
+// loading header file to load transparent texture
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 
 // Camera movement variables
 GLfloat positionX = 0.0f;
@@ -441,6 +447,8 @@ int initialise(void)
 	void resize(int, int);
 	void printGLInfo(void);
 
+	BOOL loadGLTexturePNGFile(GLuint *, TCHAR[]);
+
 	// variable declarations
 	PIXELFORMATDESCRIPTOR SR_pfd;
 	int SR_iPixelFormatIndex;
@@ -510,6 +518,25 @@ int initialise(void)
 	// red green blue alpha
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // here we selected color to clear screen color
 
+	// load textures
+	if (loadGLTexturePNGFile(&desktopTexture, "./desktop.png") == FALSE)
+	{
+		fprintf(SR_gpFile, "SSR: desktop texture file(): failed to stone texture\n");
+		return -6;
+	}
+
+	if (loadGLTexturePNGFile(&keyboardTexture, "./keyboard.png") == FALSE)
+	{
+		fprintf(SR_gpFile, "SSR: keyboard texture file(): failed to stone texture\n");
+		return -7;
+	}
+
+	// enable texturing
+	glEnable(GL_TEXTURE_2D);
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
 
@@ -522,6 +549,55 @@ void printGLInfo(void)
 	fprintf(SR_gpFile, "OpenGL Vendor: %s\n", glGetString(GL_VENDOR));
 	fprintf(SR_gpFile, "OpenGL Renderer: %s\n", glGetString(GL_RENDERER));
 	fprintf(SR_gpFile, "OpenGL Version: %s\n\n", glGetString(GL_VERSION));
+}
+
+BOOL loadGLTexturePNGFile(GLuint *tex, const char *imageFilePath)
+{
+	// variable declarations
+	int width = 0, height = 0, component = 0;
+	// HBITMAP hBitmap = NULL;
+	// BITMAP bmp;
+
+	// code
+	unsigned char *data = stbi_load(imageFilePath, &width, &height, &component, 0);
+
+	if (!data)
+	{
+		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to get file path\n");
+		stbi_image_free(data);
+	}
+	else
+	{
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+
+		glGenTextures(1, tex);
+
+		glBindTexture(GL_TEXTURE_2D, *tex);
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+
+		if (component == 3)
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		}
+		else if (component == 4)
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		}
+
+		glBindTexture(GL_TEXTURE_2D, 0);
+
+		stbi_image_free(data);
+
+		return (TRUE);
+	}
+
+	return (FALSE);
 }
 
 void resize(int width, int height)
@@ -554,6 +630,7 @@ void render(void)
 	void renderBed();
 	void renderSideTable();
 	void renderCharacter();
+	void drawMonitor();
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
@@ -567,12 +644,22 @@ void render(void)
 			  eyeX, eyeY, eyeZ,				   // eye
 			  upX, upY, upZ);				   // up vector
 
+	glPushMatrix();
 	renderFloorAndWalls();
+	glPopMatrix();
 
-	renderBed();
+	// renderBed();
 
-	glTranslatef(-3.5f, 0.0f, 1.0f);
+	glPushMatrix();
+	glScalef(2.0f, 2.0f, 2.0f);
 	renderSideTable();
+	glPopMatrix();
+
+	glPushMatrix();
+
+	drawMonitor();
+
+	glPopMatrix();
 
 	// renderCharacter();
 
@@ -697,62 +784,85 @@ void renderSideTable()
 
 	// front
 	glColor3f(1.0f, 0.0f, 0.0f);
-	glVertex3f(1.0f, 1.0f, 1.0f);  // top-right of front
+	glVertex3f(2.0f, 1.0f, 1.0f);  // top-right of front
 	glVertex3f(-1.0f, 1.0f, 1.0f); // top-left of front
-	glVertex3f(-1.0f, 0.5f, 1.0f); // bottom-left of front
-	glVertex3f(1.0f, 0.5f, 1.0f);  // bottom-right of front
+	glVertex3f(-1.0f, 0.7f, 1.0f); // bottom-left of front
+	glVertex3f(2.0f, 0.7f, 1.0f);  // bottom-right of front
 
 	// Leg1
-	glVertex3f(-1.0f, 0.5f, 1.0f); // bottom-left of front
-	glVertex3f(-0.8f, 0.5f, 1.0f);
+	glVertex3f(-1.0f, 0.7f, 1.0f); // bottom-left of front
+	glVertex3f(-0.8f, 0.7f, 1.0f);
 	glVertex3f(-0.8f, -1.0f, 1.0f);
 	glVertex3f(-1.0f, -1.0f, 1.0f);
 
-	// Leg2
-	glVertex3f(1.0f, 0.5f, 1.0f); // bottom-right of front
-	glVertex3f(0.8f, 0.5f, 1.0f);
-	glVertex3f(0.8f, -1.0f, 1.0f);
-	glVertex3f(1.0f, -1.0f, 1.0f);
+	// // Leg3
+	// glVertex3f(-1.0f, 0.7f, -1.0f); // bottom-left of front
+	// glVertex3f(-0.8f, 0.7f, -1.0f);
+	// glVertex3f(-0.8f, -1.0f, -1.0f);
+	// glVertex3f(-1.0f, -1.0f, -1.0f);
 
-	// Leg3
-	glVertex3f(-1.0f, 0.5f, -1.0f); // bottom-left of front
-	glVertex3f(-0.8f, 0.5f, -1.0f);
-	glVertex3f(-0.8f, -1.0f, -1.0f);
-	glVertex3f(-1.0f, -1.0f, -1.0f);
+	// -- Drawer part starts --
+	// Leg2
+	glVertex3f(2.0f, 0.7f, 1.0f); // bottom-right of front
+	glVertex3f(0.8f, 0.7f, 1.0f);
+	glVertex3f(0.8f, -1.0f, 1.0f);
+	glVertex3f(2.0f, -1.0f, 1.0f);
+
+	// actual drawer border
+	// glColor3f(0.0f, 0.0f, 0.0f);
+	// glVertex3f(2.0f, 0.7f, 1.0f); // bottom-right of front
+	// glVertex3f(0.8f, 0.7f, 1.0f);
+	// glVertex3f(0.8f, 0.2f, 1.0f);
+	// glVertex3f(2.0f, 0.2f, 1.0f);
 
 	// Leg4
-	glVertex3f(1.0f, 0.5f, -1.0f); // bottom-right of front
-	glVertex3f(0.8f, 0.5f, -1.0f);
-	glVertex3f(0.8f, -1.0f, -1.0f);
-	glVertex3f(1.0f, -1.0f, -1.0f);
+	// glVertex3f(2.0f, 0.7f, -1.0f); // bottom-right of front
+	// glVertex3f(0.8f, 0.7f, -1.0f);
+	// glVertex3f(0.8f, -1.0f, -1.0f);
+	// glVertex3f(2.0f, -1.0f, -1.0f);
+
+	// left side of drawer
+	glColor3f(0.0f, 1.0f, 0.0f);
+	glVertex3f(0.8f, 1.0f, -1.0f);	// top-right of right
+	glVertex3f(0.8f, 1.0f, 1.0f);	// top-left of right
+	glVertex3f(0.8f, -1.0f, 1.0f);	// bottom-left of right
+	glVertex3f(0.8f, -1.0f, -1.0f); // bottom-right of right
+
+	// -- Drawer part ends --
 
 	// right
 	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(1.0f, 1.0f, -1.0f); // top-right of right
-	glVertex3f(1.0f, 1.0f, 1.0f);  // top-left of right
-	glVertex3f(1.0f, 0.5f, 1.0f);  // bottom-left of right
-	glVertex3f(1.0f, 0.5f, -1.0f); // bottom-right of right
+	glVertex3f(2.0f, 1.0f, -1.0f);	// top-right of right
+	glVertex3f(2.0f, 1.0f, 1.0f);	// top-left of right
+	glVertex3f(2.0f, -1.0f, 1.0f);	// bottom-left of right
+	glVertex3f(2.0f, -1.0f, -1.0f); // bottom-right of right
 
 	// back
 	glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of back
-	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of back
-	glVertex3f(-1.0f, 0.5f, -1.0f); // bottom-left of back
-	glVertex3f(1.0f, 0.5f, -1.0f);	// bottom-right of back
+	glVertex3f(2.0f, 1.0f, -1.0f);	 // top-right of back
+	glVertex3f(-1.0f, 1.0f, -1.0f);	 // top-left of back
+	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of back
+	glVertex3f(2.0f, -1.0f, -1.0f);	 // bottom-right of back
 
 	// left
 	glColor3f(0.0f, 1.0f, 1.0f);
-	glVertex3f(-1.0f, 1.0f, 1.0f);	// top-right of left
-	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of left
-	glVertex3f(-1.0f, 0.5f, -1.0f); // bottom-left of left
-	glVertex3f(-1.0f, 0.5f, 1.0f);	// bottom-right of left
+	glVertex3f(-1.0f, 1.0f, 1.0f);	 // top-right of left
+	glVertex3f(-1.0f, 1.0f, -1.0f);	 // top-left of left
+	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of left
+	glVertex3f(-1.0f, -1.0f, 1.0f);	 // bottom-right of left
+
+	glColor3f(0.0f, 1.0f, 1.0f);
+	glVertex3f(-0.8f, 1.0f, 1.0f);	 // top-right of left
+	glVertex3f(-0.8f, 1.0f, -1.0f);	 // top-left of left
+	glVertex3f(-0.8f, -1.0f, -1.0f); // bottom-left of left
+	glVertex3f(-0.8f, -1.0f, 1.0f);	 // bottom-right of left
 
 	// top
 	glColor3f(1.0f, 0.0f, 1.0f);
-	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of top
+	glVertex3f(2.0f, 1.0f, -1.0f);	// top-right of top
 	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of top
 	glVertex3f(-1.0f, 1.0f, 1.0f);	// bottom-left of top
-	glVertex3f(1.0f, 1.0f, 1.0f);	// bottom-right of top
+	glVertex3f(2.0f, 1.0f, 1.0f);	// bottom-right of top
 
 	// // bottom
 	// glColor3f(1.0f, 1.0f, 0.0f);
@@ -760,6 +870,40 @@ void renderSideTable()
 	// glVertex3f(-1.0f, -0.02f, 1.0f);  // top-left of bottom
 	// glVertex3f(-1.0f, -0.02f, -1.0f); // bottom-left of bottom
 	// glVertex3f(1.0f, -0.02f, -1.0f);  // bottom-right of bottom
+
+	glEnd();
+
+	glLineWidth(1.2f);
+	glBegin(GL_LINES);
+
+	// actual drawer border
+	glColor3f(0.0f, 0.0f, 0.0f);
+	glVertex3f(2.0f, 0.7f, 1.001f); // bottom-right of front
+	glVertex3f(0.8f, 0.7f, 1.001f);
+	glVertex3f(0.8f, 0.35f, 1.001f);
+	glVertex3f(2.0f, 0.35f, 1.001f);
+
+	// glVertex3f(1.2f, 0.45f, 1.0f);
+	// glVertex3f(1.6f, 0.45f, 1.0f);
+
+	glEnd();
+	glLineWidth(1.0f);
+
+	// drawer handles
+	glColor3f(0.0f, 0.0f, 0.0f);
+	glBegin(GL_QUADS);
+
+	// drawer top handle
+	glVertex3f(1.6f, 0.6f, 1.001f); // bottom-right of front
+	glVertex3f(1.2f, 0.6f, 1.001f);
+	glVertex3f(1.2f, 0.5f, 1.001f);
+	glVertex3f(1.6f, 0.5f, 1.001f);
+
+	// drawer bottom handle
+	glVertex3f(1.0f, 0.25f, 1.001f); // bottom-right of front
+	glVertex3f(0.9f, 0.25f, 1.001f);
+	glVertex3f(0.9f, 0.0f, 1.001f);
+	glVertex3f(1.0f, 0.0f, 1.001f);
 
 	glEnd();
 }
@@ -770,45 +914,33 @@ void renderFloorAndWalls()
 
 	// front wall
 	glColor3f(0.5f, 0.5f, 0.5f);
-	glVertex3f(17.0f, -1.0f, -17.0f);
-	glVertex3f(17.0f, 17.0f, -17.0f);
-	glVertex3f(-17.0f, 17.0f, -17.0f);
-	glVertex3f(-17.0f, -1.0f, -17.0f);
+	glVertex3f(17.0f, -1.0f, -1.0f);
+	glVertex3f(17.0f, 17.0f, -1.0f);
+	glVertex3f(-17.0f, 17.0f, -1.0f);
+	glVertex3f(-17.0f, -1.0f, -1.0f);
 
-	// window
-	glColor3f(0.1f, 0.1f, 0.1f);
-	glVertex3f(4.0f, 6.0f, -17.0f);
-	glVertex3f(4.0f, 12.0f, -17.0f);
-	glVertex3f(-4.0f, 12.0f, -17.0f);
-	glVertex3f(-4.0f, 6.0f, -17.0f);
+	// walls
+	glColor3f(0.3f, 0.7f, 0.1f);
+	glVertex3f(17.0f, -1.0f, -1.0f);
+	glVertex3f(17.0f, 17.0f, -1.0f);
+	glVertex3f(17.0f, 17.0f, -1.0f);
+	glVertex3f(17.0f, -1.0f, -1.0f);
+
+	glVertex3f(-17.0f, -1.0f, -1.0f);
+	glVertex3f(-17.0f, 17.0f, -1.0f);
+	glVertex3f(-17.0f, 17.0f, -1.0f);
+	glVertex3f(-17.0f, -1.0f, -1.0f);
 
 	glColor3f(0.3f, 0.7f, 0.1f);
-	glVertex3f(17.0f, -1.0f, -17.0f);
-	glVertex3f(17.0f, 17.0f, -17.0f);
-	glVertex3f(17.0f, 17.0f, 17.0f);
-	glVertex3f(17.0f, -1.0f, 17.0f);
+	glVertex3f(17.0f, -1.0f, -0.5f);
+	glVertex3f(17.0f, 17.0f, -0.5f);
+	glVertex3f(17.0f, 17.0f, 0.5f);
+	glVertex3f(17.0f, -1.0f, 0.5f);
 
-	glVertex3f(-17.0f, -1.0f, -17.0f);
-	glVertex3f(-17.0f, 17.0f, -17.0f);
-	glVertex3f(-17.0f, 17.0f, 17.0f);
-	glVertex3f(-17.0f, -1.0f, 17.0f);
-
-	glColor3f(0.1f, 0.1f, 0.1f);
-	glVertex3f(4.0f, 6.0f, -16.5f);
-	glVertex3f(4.0f, 12.0f, -16.5f);
-	glVertex3f(-4.0f, 12.0f, -16.5f);
-	glVertex3f(-4.0f, 6.0f, -16.5f);
-
-	glColor3f(0.3f, 0.7f, 0.1f);
-	glVertex3f(17.0f, -1.0f, -16.5f);
-	glVertex3f(17.0f, 17.0f, -16.5f);
-	glVertex3f(17.0f, 17.0f, 16.5f);
-	glVertex3f(17.0f, -1.0f, 16.5f);
-
-	glVertex3f(-17.0f, -1.0f, -16.5f);
-	glVertex3f(-17.0f, 17.0f, -16.5f);
-	glVertex3f(-17.0f, 17.0f, 16.5f);
-	glVertex3f(-17.0f, -1.0f, 16.5f);
+	glVertex3f(-17.0f, -1.0f, -0.5f);
+	glVertex3f(-17.0f, 17.0f, -0.5f);
+	glVertex3f(-17.0f, 17.0f, 0.5f);
+	glVertex3f(-17.0f, -1.0f, 0.5f);
 
 	// floor
 	glColor3f(1.0f, 1.0f, 1.0f);
@@ -818,17 +950,90 @@ void renderFloorAndWalls()
 	glVertex3f(17.0f, -1.0f, 17.0f);
 
 	glEnd();
+
+	// window
+	glBegin(GL_QUADS);
+
+	glColor3f(0.1f, 0.1f, 0.1f);
+	// back
+	glVertex3f(4.0f, 4.0f, -0.5f);
+	glVertex3f(4.0f, 8.0f, -0.5f);
+	glVertex3f(-2.0f, 8.0f, -0.5f);
+	glVertex3f(-2.0f, 4.0f, -0.5f);
+
+	glEnd();
+}
+
+void drawMonitor()
+{
+	glBindTexture(GL_TEXTURE_2D, desktopTexture);
+
+	glBegin(GL_QUADS);
+
+	// For vscode texture
+	// front
+	glColor3f(1.0f, 1.0f, 1.0f);
+
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(1.85f, 4.35f, 0.5001f); // top-right of back
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(-1.85f, 4.35f, 0.5001f); // top-left of back
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex3f(-1.85f, 2.45f, 0.5001f); // bottom-left of back
+	glTexCoord2f(1.0f, 1.0f);
+	glVertex3f(1.85f, 2.45f, 0.5001f); // bottom-right of back
+
+	glEnd();
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	glBegin(GL_QUADS);
+
+	// back
+	glColor3f(0.0f, 0.0f, 0.0f);
+	glVertex3f(1.9f, 4.4f, 0.5f);  // top-right of back
+	glVertex3f(-1.9f, 4.4f, 0.5f); // top-left of back
+	glVertex3f(-1.9f, 2.4f, 0.5f); // bottom-left of back
+	glVertex3f(1.9f, 2.4f, 0.5f);  // bottom-right of back
+
+	// stand verticle support
+	glColor3f(0.0f, 0.0f, 0.0f);
+	glVertex3f(0.2f, 2.5f, 0.5f);  // top-right of back
+	glVertex3f(-0.2f, 2.5f, 0.5f); // top-left of back
+	glVertex3f(-0.2f, 2.0f, 0.5f); // bottom-left of back
+	glVertex3f(0.2f, 2.0f, 0.5f);
+
+	// stand base
+	glVertex3f(-1.0f, 2.001f, 0.1f);
+	glVertex3f(1.0f, 2.001f, 0.1f);
+	glVertex3f(1.0f, 2.001f, 0.7f);
+	glVertex3f(-1.0f, 2.001f, 0.7f);
+
+	glEnd();
+
+	glBindTexture(GL_TEXTURE_2D, keyboardTexture);
+
+	glBegin(GL_QUADS);
+
+	glColor3f(1.0f, 1.0f, 1.0f);
+
+	// for keyboard texture
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(-1.5f, 2.005f, 0.8f);
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(1.5f, 2.005f, 0.8f);
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex3f(1.5f, 2.005f, 1.8f);
+	glTexCoord2f(1.0f, 1.0f);
+	glVertex3f(-1.5f, 2.005f, 1.8f);
+
+	glEnd();
+
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void update(void)
 {
-	// code
-	angleCube = angleCube + 0.05f;
-
-	if (angleCube >= 360)
-	{
-		angleCube = 0.0f;
-	}
 }
 
 void uninitialise(void)
@@ -839,6 +1044,18 @@ void uninitialise(void)
 	{
 		toggleFullscreen();
 		SR_bFullscreen = FALSE;
+	}
+
+	if (desktopTexture)
+	{
+		glDeleteTextures(1, &desktopTexture);
+		desktopTexture = 0;
+	}
+
+	if (keyboardTexture)
+	{
+		glDeleteTextures(1, &keyboardTexture);
+		keyboardTexture = 0;
 	}
 
 	// first check the current context and if it is then unmake it
