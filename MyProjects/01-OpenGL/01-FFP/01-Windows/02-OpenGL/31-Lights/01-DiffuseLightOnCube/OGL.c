@@ -462,6 +462,10 @@ void render(void)
 
 	glTranslatef(0.0f, 0.0f, -6.0f);
 
+	glPushMatrix();
+
+	glTranslatef(-2.0f, 0.0f, 0.0f);
+
 	glScalef(0.75f, 0.75f, 0.75f);
 
 	glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
@@ -512,6 +516,63 @@ void render(void)
 	glVertex3f(1.0f, -1.0f, -1.0f);	 // bottom-right of bottom
 
 	glEnd();
+
+	glPopMatrix();
+
+	glPushMatrix();
+
+	glTranslatef(2.0f, 0.0f, 0.0f);
+
+	glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
+	glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+	glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
+
+	// front
+	glBegin(GL_QUADS);
+	glNormal3f(0.0f, 0.0f, 1.0f);
+	glVertex3f(1.0f, 1.0f, 1.0f);	// top-right of front
+	glVertex3f(-1.0f, 1.0f, 1.0f);	// top-left of front
+	glVertex3f(-1.0f, -1.0f, 1.0f); // bottom-left of front
+	glVertex3f(1.0f, -1.0f, 1.0f);	// bottom-right of front
+
+	// right
+	glNormal3f(1.0f, 0.0f, 0.0f);
+	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of right
+	glVertex3f(1.0f, 1.0f, 1.0f);	// top-left of right
+	glVertex3f(1.0f, -1.0f, 1.0f);	// bottom-left of right
+	glVertex3f(1.0f, -1.0f, -1.0f); // bottom-right of right
+
+	// back
+	glNormal3f(0.0f, 0.0f, -1.0f);
+	glVertex3f(1.0f, 1.0f, -1.0f);	 // top-right of back
+	glVertex3f(-1.0f, 1.0f, -1.0f);	 // top-left of back
+	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of back
+	glVertex3f(1.0f, -1.0f, -1.0f);	 // bottom-right of back
+
+	// left
+	glNormal3f(-1.0f, 0.0f, 0.0f);
+	glVertex3f(-1.0f, 1.0f, 1.0f);	 // top-right of left
+	glVertex3f(-1.0f, 1.0f, -1.0f);	 // top-left of left
+	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of left
+	glVertex3f(-1.0f, -1.0f, 1.0f);	 // bottom-right of left
+
+	// top
+	glNormal3f(0.0f, 1.0f, 0.0f);
+	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of top
+	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of top
+	glVertex3f(-1.0f, 1.0f, 1.0f);	// bottom-left of top
+	glVertex3f(1.0f, 1.0f, 1.0f);	// bottom-right of top
+
+	// bottom
+	glNormal3f(0.0f, -1.0f, 0.0f);
+	glVertex3f(1.0f, -1.0f, 1.0f);	 // top-right of bottom
+	glVertex3f(-1.0f, -1.0f, 1.0f);	 // top-left of bottom
+	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of bottom
+	glVertex3f(1.0f, -1.0f, -1.0f);	 // bottom-right of bottom
+
+	glEnd();
+
+	glPopMatrix();
 
 	// do double buffering
 	SwapBuffers(SR_ghdc);
