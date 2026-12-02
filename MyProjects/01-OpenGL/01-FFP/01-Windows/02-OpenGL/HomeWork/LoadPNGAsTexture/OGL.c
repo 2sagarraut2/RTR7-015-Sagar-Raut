@@ -327,7 +327,7 @@ int initialise(void)
 	void resize(int, int);
 	void printGLInfo(void);
 
-	BOOL loadGLTexturePNGFile(GLuint *, TCHAR[]);
+	BOOL loadGLTexturePNGFile(GLuint * tex, const char *imageFilePath);
 
 	// variable declarations
 	PIXELFORMATDESCRIPTOR SR_pfd;

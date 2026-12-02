@@ -2,12 +2,20 @@
 #include <windows.h>
 #include <stdio.h>	// For file I/O
 #include <stdlib.h> // For exit(0)
-
+#include <string.h>
+#include <math.h>
 // OpenGL related header files
 #include <gl\GL.h>	// inside include path gl directory inside which GL.h file
 #include <gl\GLU.h> // Graphic library utility functions header file
 
 #include "OGL.h"
+
+#ifndef GL_CLAMP_TO_EDGE
+#define GL_CLAMP_TO_EDGE 0x812F
+#endif
+#define GL_GENERATE_MIPMAP 0x8191
+#define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
+#define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
 
 // link with openGL import library
 #pragma comment(lib, "OPENGL32.lib")
@@ -20,6 +28,7 @@
 // texture variable
 GLuint desktopTexture = 0;
 GLuint keyboardTexture = 0;
+GLuint phoneTexture = 0;
 
 // global function declarations
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
@@ -42,11 +51,11 @@ BOOL SR_bEscapeKeyIsPressed = FALSE; // check if escape key is pressed
 
 // Camera movement variables
 GLfloat positionX = 0.0f;
-GLfloat positionY = 0.0f;
+GLfloat positionY = 5.0f;
 GLfloat positionZ = 10.0f;
 
 GLfloat eyeX = 0.0f;
-GLfloat eyeY = 0.0f;
+GLfloat eyeY = 3.0f;
 GLfloat eyeZ = 0.0f;
 
 GLfloat upX = 0.0f;
@@ -130,13 +139,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	SR_ghwnd = SR_hwnd;
 
 	int SR_iResult = initialise();
-	if (SR_iResult != 0)
-	{
-		fprintf(SR_gpFile, "SSR: WinMain(): initialise() failed\n");
-		DestroyWindow(SR_hwnd);
-		SR_hwnd = NULL;
-	}
-	else if (SR_iResult == -1)
+
+	if (SR_iResult == -1)
 	{
 		fprintf(SR_gpFile, "SSR: initialise(): failed to get device context\n");
 		DestroyWindow(SR_hwnd);
@@ -163,6 +167,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	else if (SR_iResult == -5)
 	{
 		fprintf(SR_gpFile, "SSR: initialise() failed to switch current context to rendering context\n");
+		DestroyWindow(SR_hwnd);
+		SR_hwnd = NULL;
+	}
+	else if (SR_iResult == -6)
+	{
+		fprintf(SR_gpFile, "SSR: initialise() failed to load image texture\n");
+		DestroyWindow(SR_hwnd);
+		SR_hwnd = NULL;
+	}
+	else if (SR_iResult != 0)
+	{
+		fprintf(SR_gpFile, "SSR: WinMain(): initialise() failed\n");
 		DestroyWindow(SR_hwnd);
 		SR_hwnd = NULL;
 	}
@@ -447,7 +463,7 @@ int initialise(void)
 	void resize(int, int);
 	void printGLInfo(void);
 
-	BOOL loadGLTexturePNGFile(GLuint *, TCHAR[]);
+	BOOL loadGLTexturePNGFile(GLuint * tex, const char *imageFilePath);
 
 	// variable declarations
 	PIXELFORMATDESCRIPTOR SR_pfd;
@@ -466,7 +482,7 @@ int initialise(void)
 	SR_pfd.cGreenBits = 8;
 	SR_pfd.cBlueBits = 8;
 	SR_pfd.cAlphaBits = 8;
-	SR_pfd.cDepthBits = 32;
+	SR_pfd.cDepthBits = 24;
 
 	// ask for specialist
 	SR_ghdc = GetDC(SR_ghwnd);
@@ -521,14 +537,20 @@ int initialise(void)
 	// load textures
 	if (loadGLTexturePNGFile(&desktopTexture, "./desktop.png") == FALSE)
 	{
-		fprintf(SR_gpFile, "SSR: desktop texture file(): failed to stone texture\n");
+		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to load desktop texture\n");
 		return -6;
 	}
 
 	if (loadGLTexturePNGFile(&keyboardTexture, "./keyboard.png") == FALSE)
 	{
-		fprintf(SR_gpFile, "SSR: keyboard texture file(): failed to stone texture\n");
+		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to load keyboard texture\n");
 		return -7;
+	}
+
+	if (loadGLTexturePNGFile(&phoneTexture, "./message.png") == FALSE)
+	{
+		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to load phone texture\n");
+		return -8;
 	}
 
 	// enable texturing
@@ -553,51 +575,79 @@ void printGLInfo(void)
 
 BOOL loadGLTexturePNGFile(GLuint *tex, const char *imageFilePath)
 {
-	// variable declarations
 	int width = 0, height = 0, component = 0;
-	// HBITMAP hBitmap = NULL;
-	// BITMAP bmp;
+	GLenum format = 0;
 
-	// code
 	unsigned char *data = stbi_load(imageFilePath, &width, &height, &component, 0);
-
 	if (!data)
 	{
-		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to get file path\n");
-		stbi_image_free(data);
+		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to load '%s': %s",
+				imageFilePath,
+				stbi_failure_reason());
+		fflush(SR_gpFile);
+		return (FALSE);
 	}
-	else
+
+	switch (component)
 	{
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-
-		glGenTextures(1, tex);
-
-		glBindTexture(GL_TEXTURE_2D, *tex);
-
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-
-		if (component == 3)
-		{
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-		}
-		else if (component == 4)
-		{
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		}
-
-		glBindTexture(GL_TEXTURE_2D, 0);
-
+	case 1:
+		format = GL_LUMINANCE;
+		break;
+	case 2:
+		format = GL_LUMINANCE_ALPHA;
+		break;
+	case 3:
+		format = GL_RGB;
+		break;
+	case 4:
+		format = GL_RGBA;
+		break;
+	default:
 		stbi_image_free(data);
-
-		return (TRUE);
+		return (FALSE);
 	}
 
-	return (FALSE);
+	GLint maxSize = 0;
+	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
+	if (width > maxSize || height > maxSize)
+	{
+		fprintf(SR_gpFile, "SSR: '%s' is %dx%d, max texture size is %d",
+				imageFilePath,
+				width, height, maxSize);
+		fflush(SR_gpFile);
+		stbi_image_free(data);
+		return (FALSE);
+	}
+
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+	glGenTextures(1, tex);
+	glBindTexture(GL_TEXTURE_2D, *tex);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+
+	// Anisotropic filtering (keeps flat textures sharp at low viewing angles)
+	const char *ext = (const char *)glGetString(GL_EXTENSIONS);
+	if (ext && strstr(ext, "GL_EXT_texture_filter_anisotropic"))
+	{
+		GLfloat maxAniso = 1.0f;
+		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAniso);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+		fprintf(SR_gpFile, "SSR: '%s' anisotropy set to %.1f", imageFilePath, maxAniso);
+	}
+
+	// Must come BEFORE glTexImage2D so mipmaps are built on upload
+	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+
+	glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+	stbi_image_free(data);
+
+	return (TRUE);
 }
 
 void resize(int width, int height)
@@ -618,7 +668,7 @@ void resize(int width, int height)
 	// perspective projection
 	gluPerspective(45.0f,							 // angle
 				   (GLfloat)width / (GLfloat)height, // ratio of width and height
-				   0.1f,							 // near
+				   1.0f,							 // near
 				   100.0f);							 // far
 													 // this internally calls frustum
 }
@@ -631,6 +681,7 @@ void render(void)
 	void renderSideTable();
 	void renderCharacter();
 	void drawMonitor();
+	void drawPhone();
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
@@ -658,6 +709,12 @@ void render(void)
 	glPushMatrix();
 
 	drawMonitor();
+
+	glPopMatrix();
+
+	glPushMatrix();
+
+	drawPhone();
 
 	glPopMatrix();
 
@@ -975,13 +1032,13 @@ void drawMonitor()
 	glColor3f(1.0f, 1.0f, 1.0f);
 
 	glTexCoord2f(1.0f, 0.0f);
-	glVertex3f(1.85f, 4.35f, 0.5001f); // top-right of back
+	glVertex3f(1.46f, 4.35f, 0.505f);
 	glTexCoord2f(0.0f, 0.0f);
-	glVertex3f(-1.85f, 4.35f, 0.5001f); // top-left of back
+	glVertex3f(-1.46f, 4.35f, 0.505f);
 	glTexCoord2f(0.0f, 1.0f);
-	glVertex3f(-1.85f, 2.45f, 0.5001f); // bottom-left of back
+	glVertex3f(-1.46f, 2.45f, 0.505f);
 	glTexCoord2f(1.0f, 1.0f);
-	glVertex3f(1.85f, 2.45f, 0.5001f); // bottom-right of back
+	glVertex3f(1.46f, 2.45f, 0.505f);
 
 	glEnd();
 
@@ -991,10 +1048,10 @@ void drawMonitor()
 
 	// back
 	glColor3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(1.9f, 4.4f, 0.5f);  // top-right of back
-	glVertex3f(-1.9f, 4.4f, 0.5f); // top-left of back
-	glVertex3f(-1.9f, 2.4f, 0.5f); // bottom-left of back
-	glVertex3f(1.9f, 2.4f, 0.5f);  // bottom-right of back
+	glVertex3f(1.51f, 4.4f, 0.5f);
+	glVertex3f(-1.51f, 4.4f, 0.5f);
+	glVertex3f(-1.51f, 2.4f, 0.5f);
+	glVertex3f(1.51f, 2.4f, 0.5f);
 
 	// stand verticle support
 	glColor3f(0.0f, 0.0f, 0.0f);
@@ -1018,18 +1075,115 @@ void drawMonitor()
 	glColor3f(1.0f, 1.0f, 1.0f);
 
 	// for keyboard texture
-	glTexCoord2f(1.0f, 0.0f);
-	glVertex3f(-1.5f, 2.005f, 0.8f);
 	glTexCoord2f(0.0f, 0.0f);
-	glVertex3f(1.5f, 2.005f, 0.8f);
-	glTexCoord2f(0.0f, 1.0f);
-	glVertex3f(1.5f, 2.005f, 1.8f);
+	glVertex3f(-1.125f, 2.005f, 0.8f);
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(1.125f, 2.005f, 0.8f);
 	glTexCoord2f(1.0f, 1.0f);
-	glVertex3f(-1.5f, 2.005f, 1.8f);
+	glVertex3f(1.125f, 2.005f, 1.8f);
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex3f(-1.125f, 2.005f, 1.8f);
 
 	glEnd();
 
 	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void drawPhone()
+{
+	void drawRoundedRect(GLfloat w, GLfloat h, GLfloat r, int segs);
+	void drawRoundedPrism(GLfloat w, GLfloat h, GLfloat r, GLfloat depth, int segs);
+
+	const GLfloat thickness = 0.07f;
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	glPushMatrix();
+	glTranslatef(2.90f, 2.0f, 1.15f);
+	glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
+
+	// metal frame (side walls)
+	glColor3f(0.35f, 0.35f, 0.37f);
+	drawRoundedPrism(0.66f, 1.36f, 0.11f, thickness, 10);
+
+	// black glass front face
+	glColor3f(0.05f, 0.05f, 0.05f);
+	glTranslatef(0.0f, 0.0f, thickness);
+	drawRoundedRect(0.66f, 1.36f, 0.11f, 10);
+
+	// screen texture
+	glBindTexture(GL_TEXTURE_2D, phoneTexture);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glTranslatef(0.0f, 0.0f, 0.004f);
+	drawRoundedRect(0.60f, 1.30f, 0.08f, 10);
+
+	glPopMatrix();
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void drawRoundedRect(GLfloat w, GLfloat h, GLfloat r, int segs)
+{
+	const float PI = 3.14159265f;
+	GLfloat hw = w / 2.0f, hh = h / 2.0f;
+
+	// centres of the four corner arcs: top-right, top-left, bottom-left, bottom-right
+	GLfloat cx[4] = {hw - r, -(hw - r), -(hw - r), hw - r};
+	GLfloat cy[4] = {hh - r, hh - r, -(hh - r), -(hh - r)};
+
+	glBegin(GL_TRIANGLE_FAN);
+
+	glTexCoord2f(0.5f, 0.5f);
+	glVertex3f(0.0f, 0.0f, 0.0f);
+
+	for (int c = 0; c < 4; c++)
+	{
+		for (int i = 0; i <= segs; i++)
+		{
+			float a = (c * 90.0f + 90.0f * i / segs) * PI / 180.0f;
+			GLfloat x = cx[c] + r * cosf(a);
+			GLfloat y = cy[c] + r * sinf(a);
+
+			glTexCoord2f((x + hw) / w, (hh - y) / h);
+			glVertex3f(x, y, 0.0f);
+		}
+	}
+
+	// close the fan by repeating the first perimeter point
+	glTexCoord2f(1.0f, (hh - (hh - r)) / h);
+	glVertex3f(hw, hh - r, 0.0f);
+
+	glEnd();
+}
+
+void drawRoundedPrism(GLfloat w, GLfloat h, GLfloat r, GLfloat depth, int segs)
+{
+	const float PI = 3.14159265f;
+	GLfloat hw = w / 2.0f, hh = h / 2.0f;
+
+	GLfloat cx[4] = {hw - r, -(hw - r), -(hw - r), hw - r};
+	GLfloat cy[4] = {hh - r, hh - r, -(hh - r), -(hh - r)};
+
+	glBegin(GL_QUAD_STRIP);
+
+	for (int c = 0; c < 4; c++)
+	{
+		for (int i = 0; i <= segs; i++)
+		{
+			float a = (c * 90.0f + 90.0f * i / segs) * PI / 180.0f;
+			GLfloat x = cx[c] + r * cosf(a);
+			GLfloat y = cy[c] + r * sinf(a);
+
+			glVertex3f(x, y, depth);
+			glVertex3f(x, y, 0.0f);
+		}
+	}
+
+	// close the loop at the first perimeter point
+	glVertex3f(hw, hh - r, depth);
+	glVertex3f(hw, hh - r, 0.0f);
+
+	glEnd();
 }
 
 void update(void)
@@ -1057,6 +1211,12 @@ void uninitialise(void)
 		glDeleteTextures(1, &keyboardTexture);
 		keyboardTexture = 0;
 	}
+
+	// if (phoneTexture)
+	// {
+	// 	glDeleteTextures(1, &phoneTexture);
+	// 	phoneTexture = 0;
+	// }
 
 	// first check the current context and if it is then unmake it
 	if (wglGetCurrentContext() == SR_ghrc)
