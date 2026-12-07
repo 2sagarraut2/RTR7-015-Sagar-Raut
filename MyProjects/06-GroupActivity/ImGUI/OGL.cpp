@@ -42,6 +42,12 @@ GLfloat PosX = 0.0f;
 GLfloat PosY = 0.0f;
 GLfloat PosZ = -6.0f;
 
+GLfloat redValue = 0.0f;
+GLfloat greenValue = 0.0f;
+GLfloat blueValue = 0.0f;
+
+GLfloat angleCube = 0.0f;
+
 // Entery point function
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
 {
@@ -208,12 +214,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	return ((int)SR_msg.wParam);
 }
 
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
 LRESULT CALLBACK WndProc(HWND SR_hwnd, UINT SR_iMsg, WPARAM wParam, LPARAM lParam)
 {
 	// local function declarations
 	void resize(int, int); // width and height
 	void toggleFullscreen(void);
 	void uninitialise(void);
+
+	if (ImGui_ImplWin32_WndProcHandler(SR_hwnd, SR_iMsg, wParam, lParam))
+		return true;
 
 	// code
 	switch (SR_iMsg)
@@ -403,7 +414,7 @@ int initialise(void)
 
 	ImGui::StyleColorsDark();
 
-	ImGui_ImplWin32_Init(YBG_ghwnd);
+	ImGui_ImplWin32_Init(SR_ghwnd);
 	ImGui_ImplOpenGL3_Init("#version 460"); // openGL version
 
 	// warmup resize
@@ -462,6 +473,14 @@ void render(void)
 
 	ImGui::End(); // UI Values Recoreded in the Command buffer
 
+	ImGui::Begin("Camera");
+
+	ImGui::SliderFloat("Red", &redValue, -10.0f, 10.0f);
+	ImGui::SliderFloat("Green", &greenValue, -10.0f, 10.0f);
+	ImGui::SliderFloat("Blye", &blueValue, -10.0f, 10.0f);
+
+	ImGui::End(); // UI Values Recoreded in the Command buffer
+
 	ImGui::Render(); // Gngerate the Draw coomand menas log the below command
 
 	// cube
@@ -469,45 +488,48 @@ void render(void)
 	glLoadIdentity();
 
 	glTranslatef(PosX, PosY, PosZ);
+	glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
+	glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+	glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
 
 	glBegin(GL_QUADS);
 
-	glColor3f(1.0f, 0.0f, 0.0f);
+	glColor3f(redValue, greenValue, blueValue);
 	glVertex3f(1.0f, 1.0f, 1.0f);	// top-right of front
 	glVertex3f(-1.0f, 1.0f, 1.0f);	// top-left of front
 	glVertex3f(-1.0f, -1.0f, 1.0f); // bottom-left of front
 	glVertex3f(1.0f, -1.0f, 1.0f);	// bottom-right of front
 
 	// right
-	glColor3f(0.0f, 1.0f, 0.0f);
+	// glColor3f(0.0f, 1.0f, 0.0f);
 	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of right
 	glVertex3f(1.0f, 1.0f, 1.0f);	// top-left of right
 	glVertex3f(1.0f, -1.0f, 1.0f);	// bottom-left of right
 	glVertex3f(1.0f, -1.0f, -1.0f); // bottom-right of right
 
 	// back
-	glColor3f(0.0f, 0.0f, 1.0f);
+	// glColor3f(0.0f, 0.0f, 1.0f);
 	glVertex3f(1.0f, 1.0f, -1.0f);	 // top-right of back
 	glVertex3f(-1.0f, 1.0f, -1.0f);	 // top-left of back
 	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of back
 	glVertex3f(1.0f, -1.0f, -1.0f);	 // bottom-right of back
 
 	// left
-	glColor3f(0.0f, 1.0f, 1.0f);
+	// glColor3f(0.0f, 1.0f, 1.0f);
 	glVertex3f(-1.0f, 1.0f, 1.0f);	 // top-right of left
 	glVertex3f(-1.0f, 1.0f, -1.0f);	 // top-left of left
 	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of left
 	glVertex3f(-1.0f, -1.0f, 1.0f);	 // bottom-right of left
 
 	// top
-	glColor3f(1.0f, 0.0f, 1.0f);
+	// glColor3f(1.0f, 0.0f, 1.0f);
 	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of top
 	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of top
 	glVertex3f(-1.0f, 1.0f, 1.0f);	// bottom-left of top
 	glVertex3f(1.0f, 1.0f, 1.0f);	// bottom-right of top
 
 	// bottom
-	glColor3f(1.0f, 1.0f, 0.0f);
+	// glColor3f(1.0f, 1.0f, 0.0f);
 	glVertex3f(1.0f, -1.0f, 1.0f);	 // top-right of bottom
 	glVertex3f(-1.0f, -1.0f, 1.0f);	 // top-left of bottom
 	glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of bottom
@@ -524,6 +546,12 @@ void render(void)
 
 void update(void)
 {
+	angleCube = angleCube + 0.05f;
+
+	if (angleCube >= 360)
+	{
+		angleCube = 0.0f;
+	}
 }
 
 void uninitialise(void)
