@@ -21,6 +21,11 @@
 #pragma comment(lib, "OPENGL32.lib")
 #pragma comment(lib, "GLU32.lib")
 
+// imGUI
+#include "imgui/imgui.h"
+#include "imgui/imgui_impl_win32.h"
+#include "imgui/imgui_impl_opengl3.h"
+
 // macros
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -29,6 +34,7 @@
 GLuint desktopTexture = 0;
 GLuint keyboardTexture = 0;
 GLuint phoneTexture = 0;
+GLuint mouseTexture = 0;
 
 // global function declarations
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
@@ -51,8 +57,8 @@ BOOL SR_bEscapeKeyIsPressed = FALSE; // check if escape key is pressed
 
 // Camera movement variables
 GLfloat positionX = 0.0f;
-GLfloat positionY = 5.0f;
-GLfloat positionZ = 10.0f;
+GLfloat positionY = 1.5f;
+GLfloat positionZ = 15.0f;
 
 GLfloat eyeX = 0.0f;
 GLfloat eyeY = 3.0f;
@@ -235,12 +241,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	return ((int)SR_msg.wParam);
 }
 
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
 LRESULT CALLBACK WndProc(HWND SR_hwnd, UINT SR_iMsg, WPARAM wParam, LPARAM lParam)
 {
 	// local function declarations
 	void resize(int, int); // width and height
 	void toggleFullscreen(void);
 	void uninitialise(void);
+
+	if (ImGui_ImplWin32_WndProcHandler(SR_hwnd, SR_iMsg, wParam, lParam))
+		return true;
 
 	// code
 	switch (SR_iMsg)
@@ -553,11 +564,28 @@ int initialise(void)
 		return -8;
 	}
 
+	if (loadGLTexturePNGFile(&mouseTexture, "./mouse.png") == FALSE)
+	{
+		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to load mouse texture\n");
+		return -8;
+	}
+
 	// enable texturing
 	glEnable(GL_TEXTURE_2D);
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	// imGUIcode
+	IMGUI_CHECKVERSION();		  // check eader version and compiled ImGui source version.
+	ImGui::CreateContext();		  // Create imgui Engine
+	ImGuiIO &io = ImGui::GetIO(); // input output Object with refrence
+	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+
+	ImGui::StyleColorsDark();
+
+	ImGui_ImplWin32_Init(SR_ghwnd);
+	ImGui_ImplOpenGL3_Init("#version 460"); // openGL version
 
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
@@ -682,12 +710,35 @@ void render(void)
 	void renderCharacter();
 	void drawMonitor();
 	void drawPhone();
+	void drawChair();
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
 			GL_DEPTH_BUFFER_BIT); // clear depth buffer using previous value specified for depth buffer
 
-	// pyramid
+	ImGui_ImplOpenGL3_NewFrame();											   // check updated OpenGL seetings for every loop like current color, blend or not, which matrix, depth enable or not
+	ImGui_ImplWin32_NewFrame();												   // Render Windows Data for every loop
+	ImGui::SetNextWindowSize(ImVec2(300.0f, 2000.0f), ImGuiCond_FirstUseEver); // Windows Size and apply first time
+	ImGui::NewFrame();														   // Create new command buffer and clean previous buffer like our OpenGL triangle draw in every loop
+
+	ImGui::Begin("Camera");
+
+	ImGui::SliderFloat("Camera X Position", &positionX, -10.0f, 10.0f);
+	ImGui::SliderFloat("Camera Y Position", &positionY, -10.0f, 10.0f);
+	ImGui::SliderFloat("Camera Z Position", &positionZ, -10.0f, 20.0f);
+
+	ImGui::SliderFloat("Eye X", &eyeX, -10.0f, 10.0f);
+	ImGui::SliderFloat("Eye Y", &eyeY, -10.0f, 10.0f);
+	ImGui::SliderFloat("Eye Z", &eyeZ, -10.0f, 10.0f);
+
+	ImGui::SliderFloat("Up X", &upX, -10.0f, 10.0f);
+	ImGui::SliderFloat("Up Y", &upY, -10.0f, 10.0f);
+	ImGui::SliderFloat("Up Z", &upZ, -10.0f, 10.0f);
+
+	ImGui::End(); // UI Values Recoreded in the Command buffer
+
+	ImGui::Render(); // Gngerate the Draw coomand menas log the below command
+
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 
@@ -707,18 +758,22 @@ void render(void)
 	glPopMatrix();
 
 	glPushMatrix();
-
 	drawMonitor();
-
 	glPopMatrix();
 
 	glPushMatrix();
-
 	drawPhone();
+	glPopMatrix();
 
+	glPushMatrix();
+	glTranslatef(0.0f, 0.0f, 3.5f);
+	drawChair();
 	glPopMatrix();
 
 	// renderCharacter();
+
+	// Until this command excution all are the just insruction set or just command to excuate
+	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); // Acutall draw the command which is read by IMGUI:Render
 
 	// do double buffering
 	SwapBuffers(SR_ghdc);
@@ -965,60 +1020,122 @@ void renderSideTable()
 	glEnd();
 }
 
-void renderFloorAndWalls()
+void drawBox(GLfloat x1, GLfloat y1, GLfloat z1,
+			 GLfloat x2, GLfloat y2, GLfloat z2,
+			 GLfloat r, GLfloat g, GLfloat b)
 {
 	glBegin(GL_QUADS);
 
-	// front wall
-	glColor3f(0.5f, 0.5f, 0.5f);
-	glVertex3f(17.0f, -1.0f, -1.0f);
-	glVertex3f(17.0f, 17.0f, -1.0f);
-	glVertex3f(-17.0f, 17.0f, -1.0f);
-	glVertex3f(-17.0f, -1.0f, -1.0f);
+	// front (+Z)
+	glColor3f(r, g, b);
+	glVertex3f(x1, y1, z2);
+	glVertex3f(x2, y1, z2);
+	glVertex3f(x2, y2, z2);
+	glVertex3f(x1, y2, z2);
 
-	// walls
-	glColor3f(0.3f, 0.7f, 0.1f);
-	glVertex3f(17.0f, -1.0f, -1.0f);
-	glVertex3f(17.0f, 17.0f, -1.0f);
-	glVertex3f(17.0f, 17.0f, -1.0f);
-	glVertex3f(17.0f, -1.0f, -1.0f);
+	// back (-Z)
+	glColor3f(r * 0.9f, g * 0.9f, b * 0.9f);
+	glVertex3f(x2, y1, z1);
+	glVertex3f(x1, y1, z1);
+	glVertex3f(x1, y2, z1);
+	glVertex3f(x2, y2, z1);
 
-	glVertex3f(-17.0f, -1.0f, -1.0f);
-	glVertex3f(-17.0f, 17.0f, -1.0f);
-	glVertex3f(-17.0f, 17.0f, -1.0f);
-	glVertex3f(-17.0f, -1.0f, -1.0f);
+	// left (-X)
+	glColor3f(r * 0.8f, g * 0.8f, b * 0.8f);
+	glVertex3f(x1, y1, z1);
+	glVertex3f(x1, y1, z2);
+	glVertex3f(x1, y2, z2);
+	glVertex3f(x1, y2, z1);
 
-	glColor3f(0.3f, 0.7f, 0.1f);
-	glVertex3f(17.0f, -1.0f, -0.5f);
-	glVertex3f(17.0f, 17.0f, -0.5f);
-	glVertex3f(17.0f, 17.0f, 0.5f);
-	glVertex3f(17.0f, -1.0f, 0.5f);
+	// right (+X)
+	glColor3f(r * 0.7f, g * 0.7f, b * 0.7f);
+	glVertex3f(x2, y1, z2);
+	glVertex3f(x2, y1, z1);
+	glVertex3f(x2, y2, z1);
+	glVertex3f(x2, y2, z2);
 
-	glVertex3f(-17.0f, -1.0f, -0.5f);
-	glVertex3f(-17.0f, 17.0f, -0.5f);
-	glVertex3f(-17.0f, 17.0f, 0.5f);
-	glVertex3f(-17.0f, -1.0f, 0.5f);
+	// top (+Y)
+	glColor3f(r * 0.95f, g * 0.95f, b * 0.95f);
+	glVertex3f(x1, y2, z2);
+	glVertex3f(x2, y2, z2);
+	glVertex3f(x2, y2, z1);
+	glVertex3f(x1, y2, z1);
 
-	// floor
+	// bottom (-Y)
+	glColor3f(r * 0.6f, g * 0.6f, b * 0.6f);
+	glVertex3f(x1, y1, z1);
+	glVertex3f(x2, y1, z1);
+	glVertex3f(x2, y1, z2);
+	glVertex3f(x1, y1, z2);
+
+	glEnd();
+}
+
+void renderFloorAndWalls()
+{
+	// left of window
+	drawBox(-17.0f, -1.0f, -1.0f, -2.0f, 17.0f, -0.5f, 0.5f, 0.5f, 0.5f);
+
+	// right of window
+	drawBox(4.0f, -1.0f, -1.0f, 17.0f, 17.0f, -0.5f, 0.5f, 0.5f, 0.5f);
+
+	// below window
+	drawBox(-2.0f, -1.0f, -1.0f, 4.0f, 4.0f, -0.5f, 0.5f, 0.5f, 0.5f);
+
+	// above window
+	drawBox(-2.0f, 8.0f, -1.0f, 4.0f, 17.0f, -0.5f, 0.5f, 0.5f, 0.5f);
+
+	//  SIDE WALLS
+	drawBox(16.5f, -1.0f, -0.5f, 17.0f, 17.0f, 0.5f, 0.3f, 0.7f, 0.1f);
+	drawBox(-17.0f, -1.0f, -0.5f, -16.5f, 17.0f, 0.5f, 0.3f, 0.7f, 0.1f);
+
+	//  BASEBOARD
+	drawBox(-17.0f, -1.0f, -0.5f, 17.0f, -0.6f, -0.4f, 0.9f, 0.9f, 0.9f);
+
+	//  WINDOW SILL
+	drawBox(-2.3f, 4.0f, -1.0f, 4.3f, 4.15f, -0.3f, 0.85f, 0.85f, 0.85f);
+
+	//  WINDOW FRAME
+	GLfloat fr = 0.35f, fg = 0.2f, fb = 0.1f;
+	GLfloat zBack = -0.85f, zFront = -0.65f;
+
+	// left bar
+	drawBox(-2.0f, 4.15f, zBack, -1.8f, 8.0f, zFront, fr, fg, fb);
+	// right bar
+	drawBox(3.8f, 4.15f, zBack, 4.0f, 8.0f, zFront, fr, fg, fb);
+	// bottom bar
+	drawBox(-2.0f, 4.15f, zBack, 4.0f, 4.35f, zFront, fr, fg, fb);
+	// top bar
+	drawBox(-2.0f, 7.8f, zBack, 4.0f, 8.0f, zFront, fr, fg, fb);
+	// centre vertical bar
+	drawBox(0.9f, 4.15f, zBack, 1.1f, 8.0f, zFront, fr, fg, fb);
+	// centre horizontal bar
+	drawBox(-2.0f, 5.9f, zBack, 4.0f, 6.1f, zFront, fr, fg, fb);
+
+	// FLOOR
+	glBegin(GL_QUADS);
 	glColor3f(1.0f, 1.0f, 1.0f);
 	glVertex3f(17.0f, -1.0f, -17.0f);
 	glVertex3f(-17.0f, -1.0f, -17.0f);
 	glVertex3f(-17.0f, -1.0f, 17.0f);
 	glVertex3f(17.0f, -1.0f, 17.0f);
-
 	glEnd();
 
-	// window
+	//  WINDOW GLASS
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE); // do not write depth for transparent glass
+
 	glBegin(GL_QUADS);
-
-	glColor3f(0.1f, 0.1f, 0.1f);
-	// back
-	glVertex3f(4.0f, 4.0f, -0.5f);
-	glVertex3f(4.0f, 8.0f, -0.5f);
-	glVertex3f(-2.0f, 8.0f, -0.5f);
-	glVertex3f(-2.0f, 4.0f, -0.5f);
-
+	glColor4f(0.0f, 0.0f, 0.0f, 0.3f); // window glass color
+	glVertex3f(-1.8f, 4.35f, -0.75f);
+	glVertex3f(3.8f, 4.35f, -0.75f);
+	glVertex3f(3.8f, 7.8f, -0.75f);
+	glVertex3f(-1.8f, 7.8f, -0.75f);
 	glEnd();
+
+	glDepthMask(GL_TRUE);
+	glDisable(GL_BLEND);
 }
 
 void drawMonitor()
@@ -1047,22 +1164,29 @@ void drawMonitor()
 	glBegin(GL_QUADS);
 
 	// back
-	glColor3f(0.0f, 0.0f, 0.0f);
+	glColor3f(0.290f, 0.313f, 0.332f);
 	glVertex3f(1.51f, 4.4f, 0.5f);
 	glVertex3f(-1.51f, 4.4f, 0.5f);
+
+	glColor3f(0.200f, 0.220f, 0.240f);
 	glVertex3f(-1.51f, 2.4f, 0.5f);
 	glVertex3f(1.51f, 2.4f, 0.5f);
 
 	// stand verticle support
-	glColor3f(0.0f, 0.0f, 0.0f);
-	glVertex3f(0.2f, 2.5f, 0.5f);  // top-right of back
-	glVertex3f(-0.2f, 2.5f, 0.5f); // top-left of back
+	glColor3f(0.189f, 0.203f, 0.219f);
+	glVertex3f(0.2f, 2.4f, 0.5f);  // top-right of back
+	glVertex3f(-0.2f, 2.4f, 0.5f); // top-left of back
+
+	glColor3f(0.188f, 0.203f, 0.219f);
 	glVertex3f(-0.2f, 2.0f, 0.5f); // bottom-left of back
 	glVertex3f(0.2f, 2.0f, 0.5f);
 
 	// stand base
+	glColor3f(0.290f, 0.313f, 0.332f);
 	glVertex3f(-1.0f, 2.001f, 0.1f);
 	glVertex3f(1.0f, 2.001f, 0.1f);
+
+	glColor3f(0.188f, 0.203f, 0.219f);
 	glVertex3f(1.0f, 2.001f, 0.7f);
 	glVertex3f(-1.0f, 2.001f, 0.7f);
 
@@ -1083,6 +1207,28 @@ void drawMonitor()
 	glVertex3f(1.125f, 2.005f, 1.8f);
 	glTexCoord2f(0.0f, 1.0f);
 	glVertex3f(-1.125f, 2.005f, 1.8f);
+
+	glEnd();
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	// mouse
+
+	glBindTexture(GL_TEXTURE_2D, mouseTexture);
+
+	glBegin(GL_QUADS);
+
+	glColor3f(1.0f, 1.0f, 1.0f);
+
+	// for mouse texture
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(1.5f, 2.005f, 0.8f);
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(2.0f, 2.005f, 0.8f);
+	glTexCoord2f(1.0f, 1.0f);
+	glVertex3f(2.0f, 2.005f, 1.8f);
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex3f(1.5f, 2.005f, 1.8f);
 
 	glEnd();
 
@@ -1186,6 +1332,146 @@ void drawRoundedPrism(GLfloat w, GLfloat h, GLfloat r, GLfloat depth, int segs)
 	glEnd();
 }
 
+void drawChair()
+{
+	void renderChairLegs();
+
+	glColor3f(0.5f, 0.5f, 0.0f);
+
+	glBegin(GL_QUADS);
+	// front
+	glVertex3f(1.0f, 1.0f, 1.0f);  // top-right of front
+	glVertex3f(-1.0f, 1.0f, 1.0f); // top-left of front
+	glVertex3f(-1.0f, 0.8f, 1.0f); // bottom-left of front
+	glVertex3f(1.0f, 0.8f, 1.0f);  // bottom-right of front
+
+	// right
+	glVertex3f(1.0f, 1.0f, -1.0f); // top-right of right
+	glVertex3f(1.0f, 1.0f, 1.0f);  // top-left of right
+	glVertex3f(1.0f, 0.8f, 1.0f);  // bottom-left of right
+	glVertex3f(1.0f, 0.8f, -1.0f); // bottom-right of right
+
+	// back
+	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of back
+	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of back
+	glVertex3f(-1.0f, 0.8f, -1.0f); // bottom-left of back
+	glVertex3f(1.0f, 0.8f, -1.0f);	// bottom-right of back
+
+	// left
+	glVertex3f(-1.0f, 1.0f, 1.0f);	// top-right of left
+	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of left
+	glVertex3f(-1.0f, 0.8f, -1.0f); // bottom-left of left
+	glVertex3f(-1.0f, 0.8f, 1.0f);	// bottom-right of left
+
+	// top
+	glVertex3f(1.0f, 1.0f, -1.0f);	// top-right of top
+	glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of top
+	glVertex3f(-1.0f, 1.0f, 1.0f);	// bottom-left of top
+	glVertex3f(1.0f, 1.0f, 1.0f);	// bottom-right of top
+
+	// bottom
+	glVertex3f(1.0f, 0.8f, 1.0f);	// top-right of bottom
+	glVertex3f(-1.0f, 0.8f, 1.0f);	// top-left of bottom
+	glVertex3f(-1.0f, 0.8f, -1.0f); // bottom-left of bottom
+	glVertex3f(1.0f, 0.8f, -1.0f);	// bottom-right of bottom
+
+	glEnd();
+
+	// front left side legs starts from here
+	glColor3f(0.0f, 0.5f, 0.0f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	// front right side leg
+	glTranslatef(1.8f, 0.0f, 0.0f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	// back right leg
+	glTranslatef(0.0f, 0.0f, -1.8f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	// back left leg
+	glTranslatef(-1.8f, 0.0f, 0.0f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	// CHAIR BACK PART
+	glPushMatrix();
+	glRotatef(10.0f, 1.0f, 0.0f, 0.0f);
+
+	// left side
+	glTranslatef(0.0f, 2.45f, 1.6f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	glTranslatef(0.6f, 0.0f, 0.0f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	glTranslatef(0.6f, 0.0f, 0.0f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	// right side
+	glTranslatef(0.6f, 0.0f, 0.0f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
+	glTranslatef(0.0f, 2.0f, 0.0f);
+	// glPushMatrix();
+	// renderChairLegs();
+	// glPopMatrix();
+
+	glTranslatef(1.6f, 0.0f, 0.0f);
+	glPushMatrix();
+	renderChairLegs();
+	glPopMatrix();
+
+	glPopMatrix();
+}
+
+void renderChairLegs()
+{
+	glBegin(GL_QUADS);
+
+	// left part
+	glVertex3f(-1.0f, 0.8f, 1.0f);	// top-right of left
+	glVertex3f(-1.0f, 0.8f, 0.8f);	// top-left of left
+	glVertex3f(-1.0f, -1.0f, 0.8f); // bottom-left of left
+	glVertex3f(-1.0f, -1.0f, 1.0f); // bottom-right of left
+
+	// right part
+	glVertex3f(-0.8f, 0.8f, 1.0f);	// top-right of left
+	glVertex3f(-0.8f, 0.8f, 0.8f);	// top-left of left
+	glVertex3f(-0.8f, -1.0f, 0.8f); // bottom-left of left
+	glVertex3f(-0.8f, -1.0f, 1.0f); // bottom-right of left
+
+	// front part
+	glVertex3f(-0.8f, 0.8f, 1.0f);	// top-right of front
+	glVertex3f(-1.0f, 0.8f, 1.0f);	// top-left of front
+	glVertex3f(-1.0f, -1.0f, 1.0f); // bottom-left of front
+	glVertex3f(-0.8f, -1.0f, 1.0f); // bottom-right of front
+
+	// back part
+	glVertex3f(-0.8f, 0.8f, 0.8f);	// top-right of back
+	glVertex3f(-1.0f, 0.8f, 0.8f);	// top-left of back
+	glVertex3f(-1.0f, -1.0f, 0.8f); // bottom-left of back
+	glVertex3f(-0.8f, -1.0f, 0.8f); // bottom-right of back
+
+	glEnd();
+}
+
 void update(void)
 {
 }
@@ -1212,11 +1498,17 @@ void uninitialise(void)
 		keyboardTexture = 0;
 	}
 
-	// if (phoneTexture)
-	// {
-	// 	glDeleteTextures(1, &phoneTexture);
-	// 	phoneTexture = 0;
-	// }
+	if (phoneTexture)
+	{
+		glDeleteTextures(1, &phoneTexture);
+		phoneTexture = 0;
+	}
+
+	if (mouseTexture)
+	{
+		glDeleteTextures(1, &mouseTexture);
+		mouseTexture = 0;
+	}
 
 	// first check the current context and if it is then unmake it
 	if (wglGetCurrentContext() == SR_ghrc)
