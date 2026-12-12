@@ -1,5 +1,5 @@
 del *.exe
-del *.obj
+del *.res
 del *.obj
 
 cl.exe /FC /c /EHsc OGL.c
