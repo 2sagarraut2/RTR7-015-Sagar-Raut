@@ -543,7 +543,6 @@ void draw24Spheres(void)
 	GLfloat materialShininess;
 
 	// code
-	// code
 	glMatrixMode(GL_MODELVIEW);
 
 	// ===================== FIRST COLUMN =====================
@@ -578,7 +577,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(1.5f, 14.0f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// second sphere on first column in second row jade
 	// ambient material
@@ -610,7 +609,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(1.5f, 11.5f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// third sphere on first column in third row obsidian
 	// ambient material
@@ -642,7 +641,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(1.5f, 9.0f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// fourth sphere on first column in fourth row pearl
 	// ambient material
@@ -674,7 +673,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(1.5f, 6.5f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// fifth sphere on first column in fifth row ruby
 	// ambient material
@@ -706,7 +705,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(1.5f, 4.0f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// sixth sphere on first column in sixth row turquoise
 	// ambient material
@@ -738,7 +737,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(1.5f, 1.5f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// ===================== SECOND COLUMN =====================
 
@@ -772,7 +771,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(7.5f, 14.0f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// second sphere on second column in second row bronze
 	// ambient material
@@ -804,7 +803,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(7.5f, 11.5f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// third sphere on second column in third row chrome
 	// ambient material
@@ -836,7 +835,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(7.5f, 9.0f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// fourth sphere on second column in fourth row copper
 	// ambient material
@@ -868,7 +867,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(7.5f, 6.5f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// fifth sphere on second column in fifth row gold
 	// ambient material
@@ -900,7 +899,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(7.5f, 4.0f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// sixth sphere on second column in sixth row silver
 	// ambient material
@@ -932,7 +931,7 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(7.5f, 1.5f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
 
 	// ===================== THIRD COLUMN =====================
 
@@ -966,7 +965,361 @@ void draw24Spheres(void)
 	glLoadIdentity();
 	glTranslatef(13.5f, 14.0f, 0.0f);
 
-	gluSphere(quadric, 1.0f, 50, 50);
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// second sphere on third column in second row cyan
+	// ambient material
+	materialAmbient[0] = 0.0f;
+	materialAmbient[1] = 0.1f;
+	materialAmbient[2] = 0.06f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.0f;
+	materialDiffuse[1] = 0.50980392f;
+	materialDiffuse[2] = 0.50980392f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.50196078f;
+	materialSpecular[1] = 0.50196078f;
+	materialSpecular[2] = 0.50196078f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.25f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(13.5f, 11.5f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// third sphere on third column in third row green
+	// ambient material
+	materialAmbient[0] = 0.0f;
+	materialAmbient[1] = 0.0f;
+	materialAmbient[2] = 0.0f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.1f;
+	materialDiffuse[1] = 0.35f;
+	materialDiffuse[2] = 0.1f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.45f;
+	materialSpecular[1] = 0.55f;
+	materialSpecular[2] = 0.45f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.25f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(13.5f, 9.0f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// fourth sphere on third column in fourth row red
+	// ambient material
+	materialAmbient[0] = 0.0f;
+	materialAmbient[1] = 0.0f;
+	materialAmbient[2] = 0.0f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.5f;
+	materialDiffuse[1] = 0.0f;
+	materialDiffuse[2] = 0.0f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.7f;
+	materialSpecular[1] = 0.6f;
+	materialSpecular[2] = 0.6f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.25f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(13.5f, 6.5f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// fifth sphere on third column in fifth row white
+	// ambient material
+	materialAmbient[0] = 0.0f;
+	materialAmbient[1] = 0.0f;
+	materialAmbient[2] = 0.0f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.55f;
+	materialDiffuse[1] = 0.55f;
+	materialDiffuse[2] = 0.55f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.70f;
+	materialSpecular[1] = 0.70f;
+	materialSpecular[2] = 0.70f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.25f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(13.5f, 4.0f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// sixth sphere on third column in sixth row yellow plastic
+	// ambient material
+	materialAmbient[0] = 0.0f;
+	materialAmbient[1] = 0.0f;
+	materialAmbient[2] = 0.0f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.5f;
+	materialDiffuse[1] = 0.5f;
+	materialDiffuse[2] = 0.0f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.60f;
+	materialSpecular[1] = 0.60f;
+	materialSpecular[2] = 0.50f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.25f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(13.5f, 1.5f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// ===================== FOURTH COLUMN =====================
+
+	// first sphere on fourth column in first row black
+	// ambient material
+	materialAmbient[0] = 0.02f;
+	materialAmbient[1] = 0.02f;
+	materialAmbient[2] = 0.02f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.01f;
+	materialDiffuse[1] = 0.01f;
+	materialDiffuse[2] = 0.01f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.4f;
+	materialSpecular[1] = 0.4f;
+	materialSpecular[2] = 0.4f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.078125f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(19.5f, 14.0f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// second sphere on fourth column in second row cyan
+	// ambient material
+	materialAmbient[0] = 0.0f;
+	materialAmbient[1] = 0.05f;
+	materialAmbient[2] = 0.05f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.4f;
+	materialDiffuse[1] = 0.5f;
+	materialDiffuse[2] = 0.5f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.04f;
+	materialSpecular[1] = 0.7f;
+	materialSpecular[2] = 0.7f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.078125f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(19.5f, 11.5f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// third sphere on fourth column in third row green
+	// ambient material
+	materialAmbient[0] = 0.0f;
+	materialAmbient[1] = 0.05f;
+	materialAmbient[2] = 0.0f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.4f;
+	materialDiffuse[1] = 0.5f;
+	materialDiffuse[2] = 0.4f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.04f;
+	materialSpecular[1] = 0.7f;
+	materialSpecular[2] = 0.04f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.078125f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(19.5f, 9.0f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// fourth sphere on fourth column in fourth row red
+	// ambient material
+	materialAmbient[0] = 0.05f;
+	materialAmbient[1] = 0.0f;
+	materialAmbient[2] = 0.0f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.5f;
+	materialDiffuse[1] = 0.4f;
+	materialDiffuse[2] = 0.4f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.7f;
+	materialSpecular[1] = 0.04f;
+	materialSpecular[2] = 0.04f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.078125f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(19.5f, 6.5f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// fifth sphere on fourth column in fifth row white
+	// ambient material
+	materialAmbient[0] = 0.05f;
+	materialAmbient[1] = 0.05f;
+	materialAmbient[2] = 0.05f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.5f;
+	materialDiffuse[1] = 0.5f;
+	materialDiffuse[2] = 0.5f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.7f;
+	materialSpecular[1] = 0.7f;
+	materialSpecular[2] = 0.7f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.078125f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(19.5f, 4.0f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
+
+	// sixth sphere on fourth column in sixth row yellow rubber
+	// ambient material
+	materialAmbient[0] = 0.05f;
+	materialAmbient[1] = 0.05f;
+	materialAmbient[2] = 0.0f;
+	materialAmbient[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, materialAmbient);
+
+	// diffuse material
+	materialDiffuse[0] = 0.5f;
+	materialDiffuse[1] = 0.5f;
+	materialDiffuse[2] = 0.4f;
+	materialDiffuse[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, materialDiffuse);
+
+	// specular material
+	materialSpecular[0] = 0.7f;
+	materialSpecular[1] = 0.7f;
+	materialSpecular[2] = 0.04f;
+	materialSpecular[3] = 1.0f;
+	glMaterialfv(GL_FRONT, GL_SPECULAR, materialSpecular);
+
+	// material shininess
+	materialShininess = 0.078125f * 128;
+	glMaterialf(GL_FRONT, GL_SHININESS, materialShininess);
+
+	// draw sphere
+	glLoadIdentity();
+	glTranslatef(19.5f, 1.5f, 0.0f);
+
+	gluSphere(quadric, 1.0f, 30, 30);
 }
 
 void update(void)
