@@ -733,16 +733,132 @@ void render(void)
 	renderCar();
 	glPopMatrix();
 
-	glPushMatrix();
-	glTranslatef(11.0f, 0.0f, 0.0f);
-	renderBuilding(0.32f, 0.46f, 1.5f);
+	// =====================================
+	// LEFT SIDE BUILDINGS
+	// =====================================
 
+	// Building 1 - Cream Apartment
 	glPushMatrix();
-	glTranslatef(0.0f, 5.5f, 0.0f);
-	glScalef(0.90f, 0.90f, 0.90f);
-	renderBuilding(0.32f, 0.46f, 1.5f);
+	glTranslatef(-11.0f, 0.0f, -42.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(1.0f, 1.0f, 1.0f);
+	renderBuilding(0.78f, 0.70f, 0.57f);
 	glPopMatrix();
 
+	// Building 2 - Grey Commercial
+	glPushMatrix();
+	glTranslatef(-11.0f, 0.0f, -30.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(0.85f, 1.15f, 0.85f);
+	renderBuilding(0.55f, 0.58f, 0.60f);
+	glPopMatrix();
+
+	// Building 3 - Brown Apartment
+	glPushMatrix();
+	glTranslatef(-11.0f, 0.0f, -18.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(1.1f, 0.9f, 0.9f);
+	renderBuilding(0.68f, 0.48f, 0.34f);
+	glPopMatrix();
+
+	// Building 4 - Light Blue Apartment
+	glPushMatrix();
+	glTranslatef(-11.0f, 0.0f, -6.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(0.9f, 1.0f, 0.9f);
+	renderBuilding(0.55f, 0.66f, 0.70f);
+	glPopMatrix();
+
+	// Building 5 - Beige Apartment
+	glPushMatrix();
+	glTranslatef(-11.0f, 0.0f, 6.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(1.0f, 1.2f, 0.9f);
+	renderBuilding(0.82f, 0.73f, 0.60f);
+	glPopMatrix();
+
+	// Building 6 - Dark Grey Building
+	glPushMatrix();
+	glTranslatef(-11.0f, 0.0f, 18.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(0.85f, 0.95f, 0.85f);
+	renderBuilding(0.48f, 0.50f, 0.52f);
+	glPopMatrix();
+
+	// Building 7 - Sandstone Apartment
+	glPushMatrix();
+	glTranslatef(-11.0f, 0.0f, 30.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(1.05f, 1.1f, 0.9f);
+	renderBuilding(0.76f, 0.62f, 0.46f);
+	glPopMatrix();
+
+	// Building 8 - Cream Apartment
+	glPushMatrix();
+	glTranslatef(-11.0f, 0.0f, 42.0f);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glScalef(0.9f, 0.85f, 0.9f);
+	renderBuilding(0.80f, 0.74f, 0.65f);
+	glPopMatrix();
+
+	// =====================================
+	// RIGHT SIDE BUILDINGS
+	// =====================================
+
+	// Building 1 - Modern Beige
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -42.0f);
+	glScalef(0.9f, 1.0f, 0.9f);
+	renderBuilding(0.80f, 0.72f, 0.60f);
+	glPopMatrix();
+
+	// Building 2 - Grey Office
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -30.0f);
+	glScalef(1.0f, 1.15f, 0.85f);
+	renderBuilding(0.58f, 0.60f, 0.62f);
+	glPopMatrix();
+
+	// Building 3 - Brown Residential
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -18.0f);
+	glScalef(0.85f, 0.95f, 0.9f);
+	renderBuilding(0.70f, 0.52f, 0.39f);
+	glPopMatrix();
+
+	// Building 4 - Light Blue
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -6.0f);
+	glScalef(1.1f, 1.0f, 0.9f);
+	renderBuilding(0.58f, 0.68f, 0.72f);
+	glPopMatrix();
+
+	// Building 5 - Cream Commercial
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, 6.0f);
+	glScalef(0.9f, 1.25f, 0.85f);
+	renderBuilding(0.82f, 0.76f, 0.66f);
+	glPopMatrix();
+
+	// Building 6 - Grey Residential
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, 18.0f);
+	glScalef(1.0f, 0.9f, 1.0f);
+	renderBuilding(0.55f, 0.57f, 0.58f);
+	glPopMatrix();
+
+	// Building 7 - Sandstone
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, 30.0f);
+	glScalef(0.85f, 1.1f, 0.9f);
+	renderBuilding(0.76f, 0.64f, 0.49f);
+	glPopMatrix();
+
+	// Building 8 - Modern Brown
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, 42.0f);
+	glScalef(1.1f, 0.95f, 0.9f);
+	renderBuilding(0.67f, 0.53f, 0.42f);
 	glPopMatrix();
 
 	// Until this command excution all are the just insruction set or just command to excuate
@@ -1082,117 +1198,144 @@ void renderRoad()
 
 void renderBuilding(GLfloat red, GLfloat green, GLfloat blue)
 {
+	void drawBox(float x, float y, float z, float width, float height, float depth, float r, float g, float b);
+
+	// 1. MAIN BUILDING STRUCTURE
+	drawBox(0.0f, 4.0f, 0.0f,
+			10.0f, 8.0f, 6.0f,
+			red, green, blue);
+
+	// 2. ROOFTOP BOUNDARY
+	drawBox(0.0f, 8.2f, 0.0f,
+			10.4f, 0.4f, 6.4f,
+			0.65f, 0.65f, 0.65f);
+
+	// 3. ROOFTOP ROOM
+	drawBox(0.0f, 9.1f, -0.5f,
+			3.0f, 1.4f, 2.5f,
+			0.75f, 0.72f, 0.65f);
+
+	// 4. FRONT WINDOWS - THREE FLOORS
+	for (int floor = 0; floor < 3; floor++)
+	{
+		float windowY = 2.0f + floor * 2.5f;
+
+		for (int col = 0; col < 3; col++)
+		{
+			float windowX = -3.3f + col * 3.3f;
+
+			// Window outer frame
+			drawBox(windowX, windowY, 3.08f,
+					1.7f, 1.5f, 0.12f,
+					0.18f, 0.12f, 0.08f);
+
+			// Glass
+			drawBox(windowX, windowY, 3.16f,
+					1.4f, 1.2f, 0.05f,
+					0.15f, 0.35f, 0.48f);
+
+			// Vertical window divider
+			drawBox(windowX, windowY, 3.20f,
+					0.06f, 1.2f, 0.05f,
+					0.75f, 0.75f, 0.75f);
+		}
+	}
+
+	// 5. MAIN ENTRANCE DOOR
+	drawBox(0.0f, 1.0f, 3.10f,
+			1.8f, 2.0f, 0.15f,
+			0.25f, 0.12f, 0.06f);
+
+	// Door glass
+	drawBox(0.0f, 1.2f, 3.20f,
+			1.3f, 1.5f, 0.04f,
+			0.12f, 0.25f, 0.32f);
+
+	// Door handle
+	drawBox(0.5f, 1.0f, 3.25f,
+			0.08f, 0.25f, 0.05f,
+			0.85f, 0.7f, 0.2f);
+
+	// 6. BALCONIES
+	for (int floor = 0; floor < 2; floor++)
+	{
+		float balconyY = 3.8f + floor * 2.5f;
+
+		// Balcony floor
+		drawBox(0.0f, balconyY, 3.5f,
+				5.0f, 0.2f, 1.2f,
+				0.55f, 0.55f, 0.55f);
+
+		// Balcony railing
+		drawBox(0.0f, balconyY + 0.65f, 4.05f,
+				5.0f, 0.12f, 0.12f,
+				0.25f, 0.25f, 0.25f);
+
+		// Balcony side supports
+		drawBox(-2.4f, balconyY + 0.32f, 4.05f,
+				0.12f, 0.65f, 0.12f,
+				0.25f, 0.25f, 0.25f);
+
+		drawBox(2.4f, balconyY + 0.32f, 4.05f,
+				0.12f, 0.65f, 0.12f,
+				0.25f, 0.25f, 0.25f);
+	}
+
+	// 7. BUILDING BASE
+	drawBox(0.0f, -0.15f, 0.0f,
+			10.5f, 0.3f, 6.5f,
+			0.35f, 0.35f, 0.35f);
+}
+
+void drawBox(float x, float y, float z, float width, float height, float depth, float r, float g, float b)
+{
+	float hx = width / 2.0f;
+	float hy = height / 2.0f;
+	float hz = depth / 2.0f;
+
 	glBegin(GL_QUADS);
 
-	glColor3f(red, green, blue);
-	// front
-	glVertex3f(5.0f, 5.0f, 5.0f);	// top-right of front
-	glVertex3f(-5.0f, 5.0f, 5.0f);	// top-left of front
-	glVertex3f(-5.0f, -1.0f, 5.0f); // bottom-left of front
-	glVertex3f(5.0f, -1.0f, 5.0f);	// bottom-right of front
+	// Front
+	glColor3f(r, g, b);
+	glVertex3f(x - hx, y - hy, z + hz);
+	glVertex3f(x + hx, y - hy, z + hz);
+	glVertex3f(x + hx, y + hy, z + hz);
+	glVertex3f(x - hx, y + hy, z + hz);
 
-	// right
-	glColor3f(red + 0.002, green + 0.002, blue + 0.002);
-	glVertex3f(5.0f, 5.0f, -5.0f);	// top-right of right
-	glVertex3f(5.0f, 5.0f, 5.0f);	// top-left of right
-	glVertex3f(5.0f, -1.0f, 5.0f);	// bottom-left of right
-	glVertex3f(5.0f, -1.0f, -5.0f); // bottom-right of right
+	// Back
+	glColor3f(r * 0.75f, g * 0.75f, b * 0.75f);
+	glVertex3f(x + hx, y - hy, z - hz);
+	glVertex3f(x - hx, y - hy, z - hz);
+	glVertex3f(x - hx, y + hy, z - hz);
+	glVertex3f(x + hx, y + hy, z - hz);
 
-	// back
-	glColor3f(red + 0.004, green + 0.004, blue + 0.004);
-	glVertex3f(5.0f, 5.0f, -5.0f);	 // top-right of back
-	glVertex3f(-5.0f, 5.0f, -5.0f);	 // top-left of back
-	glVertex3f(-5.0f, -1.0f, -5.0f); // bottom-left of back
-	glVertex3f(5.0f, -1.0f, -5.0f);	 // bottom-right of back
+	// Left
+	glColor3f(r * 0.85f, g * 0.85f, b * 0.85f);
+	glVertex3f(x - hx, y - hy, z - hz);
+	glVertex3f(x - hx, y - hy, z + hz);
+	glVertex3f(x - hx, y + hy, z + hz);
+	glVertex3f(x - hx, y + hy, z - hz);
 
-	// left
-	glColor3f(red + 0.006, green + 0.006, blue + 0.006);
-	glVertex3f(-5.0f, 5.0f, 5.0f);	 // top-right of left
-	glVertex3f(-5.0f, 5.0f, -5.0f);	 // top-left of left
-	glVertex3f(-5.0f, -1.0f, -5.0f); // bottom-left of left
-	glVertex3f(-5.0f, -1.0f, 5.0f);	 // bottom-right of left
+	// Right
+	glColor3f(r * 0.90f, g * 0.90f, b * 0.90f);
+	glVertex3f(x + hx, y - hy, z + hz);
+	glVertex3f(x + hx, y - hy, z - hz);
+	glVertex3f(x + hx, y + hy, z - hz);
+	glVertex3f(x + hx, y + hy, z + hz);
 
-	// top
-	glColor3f(red + 0.008, green + 0.008, blue + 0.008);
-	glVertex3f(5.0f, 5.0f, -5.0f);	// top-right of top
-	glVertex3f(-5.0f, 5.0f, -5.0f); // top-left of top
-	glVertex3f(-5.0f, 5.0f, 5.0f);	// bottom-left of top
-	glVertex3f(5.0f, 5.0f, 5.0f);	// bottom-right of top
+	// Top
+	glColor3f(r * 1.1f, g * 1.1f, b * 1.1f);
+	glVertex3f(x - hx, y + hy, z + hz);
+	glVertex3f(x + hx, y + hy, z + hz);
+	glVertex3f(x + hx, y + hy, z - hz);
+	glVertex3f(x - hx, y + hy, z - hz);
 
-	// bottom
-	glVertex3f(5.0f, -1.0f, 5.0f);	 // top-right of bottom
-	glVertex3f(-5.0f, -1.0f, 5.0f);	 // top-left of bottom
-	glVertex3f(-5.0f, -1.0f, -5.0f); // bottom-left of bottom
-	glVertex3f(5.0f, -1.0f, -5.0f);	 // bottom-right of bottom
-
-	// WINDOWS
-	glColor3f(0.2f, 0.02f, 0.02f);
-
-	glPushMatrix();
-	glVertex3f(4.0f, 4.0f, 5.02f);
-	glVertex3f(2.0f, 4.0f, 5.02f);
-	glVertex3f(2.0f, 2.0f, 5.02f);
-	glVertex3f(4.0f, 2.0f, 5.02f);
-
-	glVertex3f(1.0f, 4.0f, 5.02f);
-	glVertex3f(-1.0f, 4.0f, 5.02f);
-	glVertex3f(-1.0f, 2.0f, 5.02f);
-	glVertex3f(1.0f, 2.0f, 5.02f);
-
-	glVertex3f(-2.0f, 4.0f, 5.02f);
-	glVertex3f(-4.0f, 4.0f, 5.02f);
-	glVertex3f(-4.0f, 2.0f, 5.02f);
-	glVertex3f(-2.0f, 2.0f, 5.02f);
-
-	glVertex3f(4.0f, 1.5f, 5.02f);
-	glVertex3f(2.0f, 1.5f, 5.02f);
-	glVertex3f(2.0f, -0.5f, 5.02f);
-	glVertex3f(4.0f, -0.5f, 5.02f);
-
-	glVertex3f(1.0f, 1.5f, 5.02f);
-	glVertex3f(-1.0f, 1.5f, 5.02f);
-	glVertex3f(-1.0f, -0.5f, 5.02f);
-	glVertex3f(1.0f, -0.5f, 5.02f);
-
-	glVertex3f(-2.0f, 1.5f, 5.02f);
-	glVertex3f(-4.0f, 1.5f, 5.02f);
-	glVertex3f(-4.0f, -0.5f, 5.02f);
-	glVertex3f(-2.0f, -0.5f, 5.02f);
-	glPopMatrix();
-
-	glPushMatrix();
-
-	glPopMatrix();
-
-	glVertex3f(-5.02f, 4.0f, 4.0f);
-	glVertex3f(-5.02f, 4.0f, 2.0f);
-	glVertex3f(-5.02f, 2.0f, 2.0f);
-	glVertex3f(-5.02f, 2.0f, 4.0f);
-
-	glVertex3f(-5.02f, 4.0f, 1.0f);
-	glVertex3f(-5.02f, 4.0f, -1.0f);
-	glVertex3f(-5.02f, 2.0f, -1.0f);
-	glVertex3f(-5.02f, 2.0f, 1.0f);
-
-	glVertex3f(-5.02f, 4.0f, -2.0f);
-	glVertex3f(-5.02f, 4.0f, -4.0f);
-	glVertex3f(-5.02f, 2.0f, -4.0f);
-	glVertex3f(-5.02f, 2.0f, -2.0f);
-
-	glVertex3f(-5.02f, 1.5f, -2.0f);
-	glVertex3f(-5.02f, 1.5f, -4.0f);
-	glVertex3f(-5.02f, -0.5f, -4.0f);
-	glVertex3f(-5.02f, -0.5f, -2.0f);
-
-	glVertex3f(-5.02f, 1.5f, 4.0f);
-	glVertex3f(-5.02f, 1.5f, 2.0f);
-	glVertex3f(-5.02f, -0.5f, 2.0f);
-	glVertex3f(-5.02f, -0.5f, 4.0f);
-
-	glVertex3f(-5.02f, 1.5f, 1.0f);
-	glVertex3f(-5.02f, 1.5f, -1.0f);
-	glVertex3f(-5.02f, -0.5f, -1.0f);
-	glVertex3f(-5.02f, -0.5f, 1.0f);
+	// Bottom
+	glColor3f(r * 0.65f, g * 0.65f, b * 0.65f);
+	glVertex3f(x - hx, y - hy, z - hz);
+	glVertex3f(x + hx, y - hy, z - hz);
+	glVertex3f(x + hx, y - hy, z + hz);
+	glVertex3f(x - hx, y - hy, z + hz);
 
 	glEnd();
 }
