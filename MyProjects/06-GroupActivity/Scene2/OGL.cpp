@@ -1140,6 +1140,234 @@ void renderCar()
 	// glColor3f(0.75f, 0.77f, 0.80f);
 	// drawCylinder(0.2f, 0.2f, 0.5f, 40);
 	// glPopMatrix();
+
+	// =========================================================
+	// SIDE WINDOWS
+	// =========================================================
+
+	glBegin(GL_QUADS);
+	glColor3f(0.08f, 0.12f, 0.16f); // Dark tinted glass
+
+	// Right-side front window
+	glVertex3f(-1.7f, 1.85f, 1.92f);
+	glVertex3f(0.0f, 1.85f, 1.92f);
+	glVertex3f(0.0f, 0.65f, 1.92f);
+	glVertex3f(-1.7f, 0.65f, 1.92f);
+
+	// Right-side rear window
+	glVertex3f(0.1f, 1.85f, 1.92f);
+	glVertex3f(1.7f, 1.85f, 1.92f);
+	glVertex3f(1.7f, 0.65f, 1.92f);
+	glVertex3f(0.1f, 0.65f, 1.92f);
+
+	// Left-side front window
+	glVertex3f(-1.7f, 1.85f, -1.92f);
+	glVertex3f(0.0f, 1.85f, -1.92f);
+	glVertex3f(0.0f, 0.65f, -1.92f);
+	glVertex3f(-1.7f, 0.65f, -1.92f);
+
+	// Left-side rear window
+	glVertex3f(0.1f, 1.85f, -1.92f);
+	glVertex3f(1.7f, 1.85f, -1.92f);
+	glVertex3f(1.7f, 0.65f, -1.92f);
+	glVertex3f(0.1f, 0.65f, -1.92f);
+
+	glEnd();
+
+	// =========================================================
+	// DOOR OUTLINES
+	// =========================================================
+
+	glColor3f(0.12f, 0.14f, 0.16f); // Dark metallic outline
+	glLineWidth(2.0f);
+
+	glBegin(GL_LINES);
+
+	// Right-side front door
+	glVertex3f(-1.8f, 0.45f, 2.035f);
+	glVertex3f(-1.8f, -0.85f, 2.035f);
+
+	glVertex3f(-1.8f, -0.85f, 2.035f);
+	glVertex3f(0.0f, -0.85f, 2.035f);
+
+	glVertex3f(0.0f, -0.85f, 2.035f);
+	glVertex3f(0.0f, 0.45f, 2.035f);
+
+	// Right-side rear door
+	glVertex3f(0.1f, 0.45f, 2.035f);
+	glVertex3f(0.1f, -0.85f, 2.035f);
+
+	glVertex3f(0.1f, -0.85f, 2.035f);
+	glVertex3f(1.8f, -0.85f, 2.035f);
+
+	glVertex3f(1.8f, -0.85f, 2.035f);
+	glVertex3f(1.8f, 0.45f, 2.035f);
+
+	// Left-side front door
+	glVertex3f(-1.8f, 0.45f, -2.035f);
+	glVertex3f(-1.8f, -0.85f, -2.035f);
+
+	glVertex3f(-1.8f, -0.85f, -2.035f);
+	glVertex3f(0.0f, -0.85f, -2.035f);
+
+	glVertex3f(0.0f, -0.85f, -2.035f);
+	glVertex3f(0.0f, 0.45f, -2.035f);
+
+	// Left-side rear door
+	glVertex3f(0.1f, 0.45f, -2.035f);
+	glVertex3f(0.1f, -0.85f, -2.035f);
+
+	glVertex3f(0.1f, -0.85f, -2.035f);
+	glVertex3f(1.8f, -0.85f, -2.035f);
+
+	glVertex3f(1.8f, -0.85f, -2.035f);
+	glVertex3f(1.8f, 0.45f, -2.035f);
+
+	glEnd();
+
+	// =========================================================
+	// DOOR HANDLES
+	// =========================================================
+
+	glBegin(GL_QUADS);
+	glColor3f(0.72f, 0.74f, 0.77f); // Chrome silver
+
+	// Right front door handle
+	glVertex3f(-1.2f, 0.15f, 2.045f);
+	glVertex3f(-0.6f, 0.15f, 2.045f);
+	glVertex3f(-0.6f, 0.05f, 2.045f);
+	glVertex3f(-1.2f, 0.05f, 2.045f);
+
+	// Right rear door handle
+	glVertex3f(0.5f, 0.15f, 2.045f);
+	glVertex3f(1.1f, 0.15f, 2.045f);
+	glVertex3f(1.1f, 0.05f, 2.045f);
+	glVertex3f(0.5f, 0.05f, 2.045f);
+
+	// Left front door handle
+	glVertex3f(-1.2f, 0.15f, -2.045f);
+	glVertex3f(-0.6f, 0.15f, -2.045f);
+	glVertex3f(-0.6f, 0.05f, -2.045f);
+	glVertex3f(-1.2f, 0.05f, -2.045f);
+
+	// Left rear door handle
+	glVertex3f(0.5f, 0.15f, -2.045f);
+	glVertex3f(1.1f, 0.15f, -2.045f);
+	glVertex3f(1.1f, 0.05f, -2.045f);
+	glVertex3f(0.5f, 0.05f, -2.045f);
+
+	glEnd();
+
+	// =========================================================
+	// SIDE MIRRORS
+	// =========================================================
+
+	// Mirror supports
+	glColor3f(0.15f, 0.15f, 0.15f);
+	glLineWidth(4.0f);
+
+	glBegin(GL_LINES);
+
+	// Right mirror support
+	glVertex3f(-1.7f, 0.65f, 1.9f);
+	glVertex3f(-2.0f, 0.75f, 2.25f);
+
+	// Left mirror support
+	glVertex3f(-1.7f, 0.65f, -1.9f);
+	glVertex3f(-2.0f, 0.75f, -2.25f);
+
+	glEnd();
+
+	// Mirror bodies
+	glBegin(GL_QUADS);
+	glColor3f(0.18f, 0.20f, 0.22f);
+
+	// Right mirror
+	glVertex3f(-2.0f, 0.85f, 2.15f);
+	glVertex3f(-1.5f, 0.85f, 2.15f);
+	glVertex3f(-1.5f, 0.55f, 2.15f);
+	glVertex3f(-2.0f, 0.55f, 2.15f);
+
+	// Left mirror
+	glVertex3f(-2.0f, 0.85f, -2.15f);
+	glVertex3f(-1.5f, 0.85f, -2.15f);
+	glVertex3f(-1.5f, 0.55f, -2.15f);
+	glVertex3f(-2.0f, 0.55f, -2.15f);
+
+	glEnd();
+
+	// Mirror glass
+	glBegin(GL_QUADS);
+	glColor3f(0.45f, 0.65f, 0.75f);
+
+	// Right mirror glass
+	glVertex3f(-1.95f, 0.80f, 2.16f);
+	glVertex3f(-1.55f, 0.80f, 2.16f);
+	glVertex3f(-1.55f, 0.60f, 2.16f);
+	glVertex3f(-1.95f, 0.60f, 2.16f);
+
+	// Left mirror glass
+	glVertex3f(-1.95f, 0.80f, -2.16f);
+	glVertex3f(-1.55f, 0.80f, -2.16f);
+	glVertex3f(-1.55f, 0.60f, -2.16f);
+	glVertex3f(-1.95f, 0.60f, -2.16f);
+
+	glEnd();
+
+	// =========================================================
+	// FRONT AND REAR NUMBER PLATES
+	// =========================================================
+
+	glBegin(GL_QUADS);
+	glColor3f(0.90f, 0.90f, 0.88f); // Number plate white
+
+	// Front number plate (+X side)
+	glVertex3f(5.56f, -0.25f, -0.8f);
+	glVertex3f(5.56f, -0.25f, 0.8f);
+	glVertex3f(5.56f, -0.65f, 0.8f);
+	glVertex3f(5.56f, -0.65f, -0.8f);
+
+	// Rear number plate (-X side)
+	glVertex3f(-3.56f, -0.25f, 0.8f);
+	glVertex3f(-3.56f, -0.25f, -0.8f);
+	glVertex3f(-3.56f, -0.65f, -0.8f);
+	glVertex3f(-3.56f, -0.65f, 0.8f);
+
+	glEnd();
+
+	// =========================================================
+	// FRONT WINDSHIELD WIPERS
+	// =========================================================
+
+	glColor3f(0.05f, 0.05f, 0.05f);
+	glLineWidth(5.0f);
+
+	glBegin(GL_LINES);
+
+	// Front windshield wiper 1
+	glVertex3f(2.65f, 1.35f, -1.3f);
+	glVertex3f(2.65f, 1.35f, 0.0f);
+
+	// Front windshield wiper 2
+	glVertex3f(2.65f, 1.35f, 0.1f);
+	glVertex3f(2.65f, 1.35f, 1.3f);
+
+	glEnd();
+
+	// =========================================================
+	// REAR GLASS WIPERS
+	// =========================================================
+
+	glColor3f(0.05f, 0.05f, 0.05f);
+	glLineWidth(4.0f);
+
+	glBegin(GL_LINES);
+
+	// Rear windshield wiper
+	glVertex3f(-2.65f, 1.35f, -1.0f);
+	glVertex3f(-2.65f, 1.35f, 1.0f);
+
+	glEnd();
 }
 
 void drawCylinder(float baseRadius, float topRadius, float height, int slices, bool caps)
