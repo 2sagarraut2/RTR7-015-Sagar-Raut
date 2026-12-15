@@ -725,6 +725,13 @@ void render(void)
 
 	glPushMatrix();
 	renderRoad();
+
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	glTranslatef(50.0f, 0.0f, 10.0f);
+	glTranslatef(0.0f, 0.0f, 50.0f);
+	glTranslatef(0.0f, 0.0f, -50.0f);
+	renderRoad();
+
 	glPopMatrix();
 
 	glPushMatrix();
@@ -733,17 +740,136 @@ void render(void)
 	renderCar();
 	glPopMatrix();
 
+	// BUILDING ONE ROW STARTING
+	glPushMatrix();
+	// 1st building
 	glPushMatrix();
 	glTranslatef(11.0f, 0.0f, 0.0f);
-	renderBuilding(0.32f, 0.46f, 1.5f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
 
 	glPushMatrix();
-	glTranslatef(0.0f, 5.5f, 0.0f);
-	glScalef(0.90f, 0.90f, 0.90f);
-	renderBuilding(0.32f, 0.46f, 1.5f);
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
 	glPopMatrix();
 
 	glPopMatrix();
+
+	// 2nd building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -15.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+
+	glPopMatrix();
+
+	// 3rd building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -35.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+	glPopMatrix();
+	glPopMatrix();
+	// BUILDING ONE ROW ENDING
+
+	// BUILDING ONE ROW STARTING
+	glTranslatef(0.0f, 0.0f, -35.0f);
+	glRotatef(180.0f, 0.0f, 1.0f, 0.0f);
+	glPushMatrix();
+	// 1st building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, 0.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+
+	glPopMatrix();
+
+	// 2nd building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -15.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+
+	glPopMatrix();
+
+	// 3rd building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -35.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+	glPopMatrix();
+	glPopMatrix();
+	// BUILDING ONE ROW ENDING
+
+	// BUILDING ONE ROW STARTING
+	glTranslatef(0.0f, 0.0f, 20.0f);
+	glRotatef(-90.0f, 0.0f, 1.0f, 0.0f);
+	glTranslatef(0.0f, 0.0f, 10.0f);
+	glPushMatrix();
+	// 1st building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, 0.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+
+	glPopMatrix();
+
+	// 2nd building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -15.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+
+	glPopMatrix();
+
+	// 3rd building
+	glPushMatrix();
+	glTranslatef(11.0f, 0.0f, -35.0f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 6.5f, 0.0f);
+	// glScalef(0.90f, 0.90f, 0.90f);
+	renderBuilding(0.75f, 0.75f, 0.75f);
+	glPopMatrix();
+	glPopMatrix();
+	glPopMatrix();
+	// BUILDING ONE ROW ENDING
 
 	// Until this command excution all are the just insruction set or just command to excuate
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); // Acutall draw the command which is read by IMGUI:Render
@@ -767,7 +893,6 @@ void renderCar()
 	glVertex3f(2.0f, 0.5f, 2.0f);  // bottom-right of front
 
 	// right
-
 	glVertex3f(2.0f, 2.0f, -2.0f); // top-right of right
 	glVertex3f(2.0f, 2.0f, 2.0f);  // top-left of right
 	glVertex3f(2.0f, 0.5f, 2.0f);  // bottom-left of right
@@ -806,7 +931,6 @@ void renderCar()
 	// glBegin(GL_QUADS);
 
 	// RIGHT PART
-	// glColor3f(1.0f, 1.0f, 1.0f);
 	glVertex3f(2.0f, 2.0f, -2.0f); // top-right of right
 	glVertex3f(2.0f, 2.0f, 2.0f);  // top-left of right
 	glVertex3f(3.5f, 0.5f, 2.0f);  // top-left of right
@@ -833,7 +957,6 @@ void renderCar()
 	glVertex3f(-3.5f, 0.5f, 2.0f);	// top-right of left
 
 	// LEFT FRONT PART
-	// glColor3f(0.0f, 0.0f, 1.0f);
 
 	glVertex3f(-2.0f, 2.0f, 2.0f);
 	glVertex3f(-2.0f, 0.5f, 2.0f);
@@ -1000,6 +1123,15 @@ void renderCar()
 	drawCylinder(0.8f, 0.8f, 0.5f, 40);
 	glPopMatrix();
 
+	// STEPNEY
+	glPushMatrix();
+	glTranslatef(-3.8f, 0.5f, 0.0f);
+	glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+	glColor3f(0.1f, 0.1f, 0.1f);
+	glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
+	drawCylinder(0.8f, 0.8f, 0.5f, 40);
+	glPopMatrix();
+
 	// EXHAUST
 	// glPushMatrix();
 	// glTranslatef(-5.5f, -1.0f, 1.5f);
@@ -1073,10 +1205,26 @@ void renderRoad()
 
 	glBegin(GL_QUADS);
 	glColor3f(0.25f, 0.25f, 0.25f);
-	glVertex3f(5.0f, -1.0f, -87.0f);
-	glVertex3f(-5.0f, -1.0f, -87.0f);
+	glVertex3f(5.0f, -1.0f, -50.0f);
+	glVertex3f(-5.0f, -1.0f, -50.0f);
 	glVertex3f(-5.0f, -1.0f, 17.0f);
 	glVertex3f(5.0f, -1.0f, 17.0f);
+	glEnd();
+
+	glColor3f(1.0f, 1.0f, 1.0f);
+
+	glBegin(GL_QUADS);
+
+	glVertex3f(4.7f, -0.99f, -45.0f);
+	glVertex3f(4.2f, -0.99f, -45.0f);
+	glVertex3f(4.7f, -0.99f, 17.0f);
+	glVertex3f(4.2f, -0.99f, 17.0f);
+
+	glVertex3f(-4.7f, -0.99f, -45.0f);
+	glVertex3f(-4.2f, -0.99f, -45.0f);
+	glVertex3f(-4.7f, -0.99f, 17.0f);
+	glVertex3f(-4.2f, -0.99f, 17.0f);
+
 	glEnd();
 }
 
@@ -1124,6 +1272,44 @@ void renderBuilding(GLfloat red, GLfloat green, GLfloat blue)
 	glVertex3f(-5.0f, -1.0f, 5.0f);	 // top-left of bottom
 	glVertex3f(-5.0f, -1.0f, -5.0f); // bottom-left of bottom
 	glVertex3f(5.0f, -1.0f, -5.0f);	 // bottom-right of bottom
+
+	// FLOOR
+	glColor3f(0.85f, 0.85f, 0.85f);
+	// front
+	glVertex3f(6.5f, 6.0f, 6.0f);  // top-right of front
+	glVertex3f(-6.5f, 6.0f, 6.0f); // top-left of front
+	glVertex3f(-6.5f, 5.0f, 6.0f); // bottom-left of front
+	glVertex3f(6.5f, 5.0f, 6.0f);  // bottom-right of front
+
+	// right
+	glVertex3f(6.5f, 6.0f, -6.0f); // top-right of right
+	glVertex3f(6.5f, 6.0f, 6.0f);  // top-left of right
+	glVertex3f(6.5f, 5.0f, 6.0f);  // bottom-left of right
+	glVertex3f(6.5f, 5.0f, -6.0f); // bottom-right of right
+
+	// back
+	glVertex3f(6.5f, 6.0f, -6.0f);	// top-right of back
+	glVertex3f(-6.5f, 6.0f, -6.0f); // top-left of back
+	glVertex3f(-6.5f, 5.0f, -6.0f); // bottom-left of back
+	glVertex3f(6.5f, 5.0f, -6.0f);	// bottom-right of back
+
+	// left
+	glVertex3f(-6.5f, 6.0f, 6.0f);	// top-right of left
+	glVertex3f(-6.5f, 6.0f, -6.0f); // top-left of left
+	glVertex3f(-6.5f, 5.0f, -6.0f); // bottom-left of left
+	glVertex3f(-6.5f, 5.0f, 6.0f);	// bottom-right of left
+
+	// top
+	glVertex3f(6.5f, 6.0f, -6.0f);	// top-right of top
+	glVertex3f(-6.5f, 6.0f, -6.0f); // top-left of top
+	glVertex3f(-6.5f, 6.0f, 6.0f);	// bottom-left of top
+	glVertex3f(6.5f, 6.0f, 6.0f);	// bottom-right of top
+
+	// bottom
+	glVertex3f(6.5f, 5.0f, 6.0f);	// top-right of bottom
+	glVertex3f(-6.5f, 5.0f, 6.0f);	// top-left of bottom
+	glVertex3f(-6.5f, 5.0f, -6.0f); // bottom-left of bottom
+	glVertex3f(6.5f, 5.0f, -6.0f);	// bottom-right of bottom
 
 	// WINDOWS
 	glColor3f(0.2f, 0.02f, 0.02f);
