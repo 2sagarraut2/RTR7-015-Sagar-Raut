@@ -64,8 +64,8 @@ GLfloat upX = 0.0f;
 GLfloat upY = 1.0f;
 GLfloat upZ = 0.0f;
 
-// Wheel rotation
-GLfloat rotationOfWheel = 0.0f;
+// car movement
+GLfloat moveCarAhead = 0.0f;
 
 // Entery point function
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -688,6 +688,8 @@ void render(void)
 	void renderRoad();
 	void renderCar();
 	void renderBuilding(GLfloat, GLfloat, GLfloat);
+	void renderGroundForBuildings();
+	void renderBackdrop();
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
@@ -724,6 +726,14 @@ void render(void)
 			  upX, upY, upZ);				   // up vector
 
 	glPushMatrix();
+	renderGroundForBuildings();
+	glPopMatrix();
+
+	glPushMatrix();
+	renderBackdrop();
+	glPopMatrix();
+
+	glPushMatrix();
 	renderRoad();
 
 	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
@@ -735,6 +745,8 @@ void render(void)
 	glPopMatrix();
 
 	glPushMatrix();
+
+	glTranslatef(0.0f, 0.0f, moveCarAhead);
 	glTranslatef(0.0f, 0.8f, 0.0f);
 	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
 	renderCar();
@@ -1080,6 +1092,7 @@ void renderCar()
 	glColor3f(0.0f, 0.0f, 0.0f);
 
 	// REAR WINDOW
+	glColor3f(0.08f, 0.12f, 0.16f);
 	glVertex3f(2.1f, 1.92f, -1.9f);
 	glVertex3f(2.1f, 1.92f, 1.9f);
 	glVertex3f(3.4f, 0.60f, 1.9f);
@@ -1141,182 +1154,7 @@ void renderCar()
 	// drawCylinder(0.2f, 0.2f, 0.5f, 40);
 	// glPopMatrix();
 
-	// =========================================================
-	// SIDE WINDOWS
-	// =========================================================
-
-	glBegin(GL_QUADS);
-	glColor3f(0.08f, 0.12f, 0.16f); // Dark tinted glass
-
-	// Right-side front window
-	glVertex3f(-1.7f, 1.85f, 1.92f);
-	glVertex3f(0.0f, 1.85f, 1.92f);
-	glVertex3f(0.0f, 0.65f, 1.92f);
-	glVertex3f(-1.7f, 0.65f, 1.92f);
-
-	// Right-side rear window
-	glVertex3f(0.1f, 1.85f, 1.92f);
-	glVertex3f(1.7f, 1.85f, 1.92f);
-	glVertex3f(1.7f, 0.65f, 1.92f);
-	glVertex3f(0.1f, 0.65f, 1.92f);
-
-	// Left-side front window
-	glVertex3f(-1.7f, 1.85f, -1.92f);
-	glVertex3f(0.0f, 1.85f, -1.92f);
-	glVertex3f(0.0f, 0.65f, -1.92f);
-	glVertex3f(-1.7f, 0.65f, -1.92f);
-
-	// Left-side rear window
-	glVertex3f(0.1f, 1.85f, -1.92f);
-	glVertex3f(1.7f, 1.85f, -1.92f);
-	glVertex3f(1.7f, 0.65f, -1.92f);
-	glVertex3f(0.1f, 0.65f, -1.92f);
-
-	glEnd();
-
-	// =========================================================
-	// DOOR OUTLINES
-	// =========================================================
-
-	glColor3f(0.12f, 0.14f, 0.16f); // Dark metallic outline
-	glLineWidth(2.0f);
-
-	glBegin(GL_LINES);
-
-	// Right-side front door
-	glVertex3f(-1.8f, 0.45f, 2.035f);
-	glVertex3f(-1.8f, -0.85f, 2.035f);
-
-	glVertex3f(-1.8f, -0.85f, 2.035f);
-	glVertex3f(0.0f, -0.85f, 2.035f);
-
-	glVertex3f(0.0f, -0.85f, 2.035f);
-	glVertex3f(0.0f, 0.45f, 2.035f);
-
-	// Right-side rear door
-	glVertex3f(0.1f, 0.45f, 2.035f);
-	glVertex3f(0.1f, -0.85f, 2.035f);
-
-	glVertex3f(0.1f, -0.85f, 2.035f);
-	glVertex3f(1.8f, -0.85f, 2.035f);
-
-	glVertex3f(1.8f, -0.85f, 2.035f);
-	glVertex3f(1.8f, 0.45f, 2.035f);
-
-	// Left-side front door
-	glVertex3f(-1.8f, 0.45f, -2.035f);
-	glVertex3f(-1.8f, -0.85f, -2.035f);
-
-	glVertex3f(-1.8f, -0.85f, -2.035f);
-	glVertex3f(0.0f, -0.85f, -2.035f);
-
-	glVertex3f(0.0f, -0.85f, -2.035f);
-	glVertex3f(0.0f, 0.45f, -2.035f);
-
-	// Left-side rear door
-	glVertex3f(0.1f, 0.45f, -2.035f);
-	glVertex3f(0.1f, -0.85f, -2.035f);
-
-	glVertex3f(0.1f, -0.85f, -2.035f);
-	glVertex3f(1.8f, -0.85f, -2.035f);
-
-	glVertex3f(1.8f, -0.85f, -2.035f);
-	glVertex3f(1.8f, 0.45f, -2.035f);
-
-	glEnd();
-
-	// =========================================================
-	// DOOR HANDLES
-	// =========================================================
-
-	glBegin(GL_QUADS);
-	glColor3f(0.72f, 0.74f, 0.77f); // Chrome silver
-
-	// Right front door handle
-	glVertex3f(-1.2f, 0.15f, 2.045f);
-	glVertex3f(-0.6f, 0.15f, 2.045f);
-	glVertex3f(-0.6f, 0.05f, 2.045f);
-	glVertex3f(-1.2f, 0.05f, 2.045f);
-
-	// Right rear door handle
-	glVertex3f(0.5f, 0.15f, 2.045f);
-	glVertex3f(1.1f, 0.15f, 2.045f);
-	glVertex3f(1.1f, 0.05f, 2.045f);
-	glVertex3f(0.5f, 0.05f, 2.045f);
-
-	// Left front door handle
-	glVertex3f(-1.2f, 0.15f, -2.045f);
-	glVertex3f(-0.6f, 0.15f, -2.045f);
-	glVertex3f(-0.6f, 0.05f, -2.045f);
-	glVertex3f(-1.2f, 0.05f, -2.045f);
-
-	// Left rear door handle
-	glVertex3f(0.5f, 0.15f, -2.045f);
-	glVertex3f(1.1f, 0.15f, -2.045f);
-	glVertex3f(1.1f, 0.05f, -2.045f);
-	glVertex3f(0.5f, 0.05f, -2.045f);
-
-	glEnd();
-
-	// =========================================================
-	// SIDE MIRRORS
-	// =========================================================
-
-	// Mirror supports
-	glColor3f(0.15f, 0.15f, 0.15f);
-	glLineWidth(4.0f);
-
-	glBegin(GL_LINES);
-
-	// Right mirror support
-	glVertex3f(-1.7f, 0.65f, 1.9f);
-	glVertex3f(-2.0f, 0.75f, 2.25f);
-
-	// Left mirror support
-	glVertex3f(-1.7f, 0.65f, -1.9f);
-	glVertex3f(-2.0f, 0.75f, -2.25f);
-
-	glEnd();
-
-	// Mirror bodies
-	glBegin(GL_QUADS);
-	glColor3f(0.18f, 0.20f, 0.22f);
-
-	// Right mirror
-	glVertex3f(-2.0f, 0.85f, 2.15f);
-	glVertex3f(-1.5f, 0.85f, 2.15f);
-	glVertex3f(-1.5f, 0.55f, 2.15f);
-	glVertex3f(-2.0f, 0.55f, 2.15f);
-
-	// Left mirror
-	glVertex3f(-2.0f, 0.85f, -2.15f);
-	glVertex3f(-1.5f, 0.85f, -2.15f);
-	glVertex3f(-1.5f, 0.55f, -2.15f);
-	glVertex3f(-2.0f, 0.55f, -2.15f);
-
-	glEnd();
-
-	// Mirror glass
-	glBegin(GL_QUADS);
-	glColor3f(0.45f, 0.65f, 0.75f);
-
-	// Right mirror glass
-	glVertex3f(-1.95f, 0.80f, 2.16f);
-	glVertex3f(-1.55f, 0.80f, 2.16f);
-	glVertex3f(-1.55f, 0.60f, 2.16f);
-	glVertex3f(-1.95f, 0.60f, 2.16f);
-
-	// Left mirror glass
-	glVertex3f(-1.95f, 0.80f, -2.16f);
-	glVertex3f(-1.55f, 0.80f, -2.16f);
-	glVertex3f(-1.55f, 0.60f, -2.16f);
-	glVertex3f(-1.95f, 0.60f, -2.16f);
-
-	glEnd();
-
-	// =========================================================
-	// FRONT AND REAR NUMBER PLATES
-	// =========================================================
+	// NUMBER PLATES
 
 	glBegin(GL_QUADS);
 	glColor3f(0.90f, 0.90f, 0.88f); // Number plate white
@@ -1335,9 +1173,7 @@ void renderCar()
 
 	glEnd();
 
-	// =========================================================
 	// FRONT WINDSHIELD WIPERS
-	// =========================================================
 
 	glColor3f(0.05f, 0.05f, 0.05f);
 	glLineWidth(5.0f);
@@ -1354,9 +1190,7 @@ void renderCar()
 
 	glEnd();
 
-	// =========================================================
 	// REAR GLASS WIPERS
-	// =========================================================
 
 	glColor3f(0.05f, 0.05f, 0.05f);
 	glLineWidth(4.0f);
@@ -1611,14 +1445,81 @@ void renderBuilding(GLfloat red, GLfloat green, GLfloat blue)
 	glEnd();
 }
 
+void renderGroundForBuildings()
+{
+	glPushMatrix();
+
+	glColor3f(0.35f, 0.45f, 0.38f); // dewy, muted morning green
+	glBegin(GL_QUADS);
+
+	glVertex3f(100.0f, -1.1f, 10.0f);	 // top-right of bottom
+	glVertex3f(-100.0f, -1.1f, 100.0f);	 // top-left of bottom
+	glVertex3f(-100.0f, -1.1f, -100.0f); // bottom-left of bottom
+	glVertex3f(100.0f, -1.1f, -100.0f);	 // bottom-right of bottom
+
+	glEnd();
+
+	glPopMatrix();
+}
+
+void renderBackdrop()
+{
+	// Save state
+	GLboolean depthWasOn = glIsEnabled(GL_DEPTH_TEST);
+	GLboolean lightingWasOn = glIsEnabled(GL_LIGHTING);
+	GLboolean cullWasOn = glIsEnabled(GL_CULL_FACE);
+
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_CULL_FACE);
+
+	// Switch to a 2D projection that covers the whole screen
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	glOrtho(0.0, 1.0, 0.0, 1.0, -1.0, 1.0);
+
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	glBegin(GL_QUADS);
+
+	// Bottom of screen: warm peach-pink sunrise glow
+	glColor3f(1.0f, 0.75f, 0.60f);
+	glVertex2f(0.0f, 0.0f);
+	glVertex2f(1.0f, 0.0f);
+
+	// Top of screen: soft morning blue
+	glColor3f(0.40f, 0.55f, 0.85f);
+	glVertex2f(1.0f, 1.0f);
+	glVertex2f(0.0f, 1.0f);
+
+	glEnd();
+
+	// Restore matrices
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+
+	// Restore state
+	if (depthWasOn)
+		glEnable(GL_DEPTH_TEST);
+	if (lightingWasOn)
+		glEnable(GL_LIGHTING);
+	if (cullWasOn)
+		glEnable(GL_CULL_FACE);
+}
+
 void update(void)
 {
-	// rotationOfWheel = rotationOfWheel + 0.002f;
+	moveCarAhead = moveCarAhead - 0.002f;
 
-	// if (rotationOfWheel >= 360.0f)
-	// {
-	// 	rotationOfWheel = 0.0f;
-	// }
+	if (moveCarAhead <= -30.0f)
+	{
+		moveCarAhead = 0.0f;
+	}
 }
 
 void uninitialise(void)
