@@ -763,24 +763,24 @@ void renderRiver()
 	glBegin(GL_QUADS);
 	// front
 	glColor4f(0.0f, 0.0f, 0.2f, 0.5f);
-	glVertex3f(25.0f, -1.0f, 10.0f);  // top-right of front
-	glVertex3f(-25.0f, -1.0f, 10.0f); // top-left of front
-	glVertex3f(-25.0f, -3.0f, 10.0f); // bottom-left of front
-	glVertex3f(25.0f, -3.0f, 10.0f);  // bottom-right of front
+	glVertex3f(100.0f, -1.0f, 20.0f);  // top-right of front
+	glVertex3f(-100.0f, -1.0f, 20.0f); // top-left of front
+	glVertex3f(-100.0f, -3.0f, 20.0f); // bottom-left of front
+	glVertex3f(100.0f, -3.0f, 20.0f);  // bottom-right of front
 
 	// right
 	glColor3f(0.0f, 1.0f, 0.0f);
 	glVertex3f(1.0f, -1.0f, -1.0f); // top-right of right
-	glVertex3f(1.0f, -1.0f, 10.0f); // top-left of right
-	glVertex3f(1.0f, -3.0f, 10.0f); // bottom-left of right
+	glVertex3f(1.0f, -1.0f, 20.0f); // top-left of right
+	glVertex3f(1.0f, -3.0f, 20.0f); // bottom-left of right
 	glVertex3f(1.0f, -3.0f, -1.0f); // bottom-right of right
 
 	// back
 	glColor3f(0.0f, 0.0f, 0.2f);
-	glVertex3f(25.0f, -1.0f, -1.0f);  // top-right of back
-	glVertex3f(-25.0f, -1.0f, -1.0f); // top-left of back
-	glVertex3f(-25.0f, -3.0f, -1.0f); // bottom-left of back
-	glVertex3f(25.0f, -3.0f, -1.0f);  // bottom-right of back
+	glVertex3f(100.0f, -1.0f, -1.0f);  // top-right of back
+	glVertex3f(-100.0f, -1.0f, -1.0f); // top-left of back
+	glVertex3f(-100.0f, -3.0f, -1.0f); // bottom-left of back
+	glVertex3f(100.0f, -3.0f, -1.0f);  // bottom-right of back
 
 	// left
 	glColor3f(0.0f, 1.0f, 1.0f);
@@ -791,17 +791,17 @@ void renderRiver()
 
 	// top
 	glColor3f(0.18f, 0.55f, 0.18f);
-	glVertex3f(25.0f, -1.0f, -1.0f);  // top-right of top
-	glVertex3f(-25.0f, -1.0f, -1.0f); // top-left of top
-	glVertex3f(-25.0f, -1.0f, 10.0f); // bottom-left of top
-	glVertex3f(25.0f, -1.0f, 10.0f);  // bottom-right of top
+	glVertex3f(100.0f, -1.0f, -1.0f);  // top-right of top
+	glVertex3f(-100.0f, -1.0f, -1.0f); // top-left of top
+	glVertex3f(-100.0f, -1.0f, 20.0f); // bottom-left of top
+	glVertex3f(100.0f, -1.0f, 20.0f);  // bottom-right of top
 
 	// bottom
 	glColor3f(1.0f, 1.0f, 0.0f);
-	glVertex3f(25.0f, -3.0f, 10.0f);  // top-right of bottom
-	glVertex3f(-25.0f, -3.0f, 10.0f); // top-left of bottom
-	glVertex3f(-25.0f, -3.0f, -1.0f); // bottom-left of bottom
-	glVertex3f(25.0f, -3.0f, -1.0f);  // bottom-right of bottom
+	glVertex3f(100.0f, -3.0f, 20.0f);  // top-right of bottom
+	glVertex3f(-100.0f, -3.0f, 20.0f); // top-left of bottom
+	glVertex3f(-100.0f, -3.0f, -1.0f); // bottom-left of bottom
+	glVertex3f(100.0f, -3.0f, -1.0f);  // bottom-right of bottom
 
 	glEnd();
 
@@ -810,10 +810,10 @@ void renderRiver()
 	glBegin(GL_QUADS);
 	// front
 	glColor4f(0.0f, 0.5f, 1.0f, 0.5f);
-	glVertex3f(25.0f, -1.0f, 10.0f);   // top-right of front
-	glVertex3f(-25.0f, -1.0f, 10.0f);  // top-left of front
-	glVertex3f(-25.0f, -10.0f, 10.0f); // bottom-left of front
-	glVertex3f(25.0f, -10.0f, 10.0f);  // bottom-right of front
+	glVertex3f(100.0f, -1.0f, 10.0f);	// top-right of front
+	glVertex3f(-100.0f, -1.0f, 10.0f);	// top-left of front
+	glVertex3f(-100.0f, -10.0f, 10.0f); // bottom-left of front
+	glVertex3f(100.0f, -10.0f, 10.0f);	// bottom-right of front
 
 	// right
 	glColor3f(0.0f, 1.0f, 0.0f);
@@ -824,10 +824,10 @@ void renderRiver()
 
 	// back
 	glColor4f(0.0f, 0.0f, 0.2f, 0.5f);
-	glVertex3f(25.0f, -1.0f, -1.0f);   // top-right of back
-	glVertex3f(-25.0f, -1.0f, -1.0f);  // top-left of back
-	glVertex3f(-25.0f, -10.0f, -1.0f); // bottom-left of back
-	glVertex3f(25.0f, -10.0f, -1.0f);  // bottom-right of back
+	glVertex3f(100.0f, -1.0f, -1.0f);	// top-right of back
+	glVertex3f(-100.0f, -1.0f, -1.0f);	// top-left of back
+	glVertex3f(-100.0f, -10.0f, -1.0f); // bottom-left of back
+	glVertex3f(100.0f, -10.0f, -1.0f);	// bottom-right of back
 
 	// left
 	glColor3f(0.0f, 1.0f, 1.0f);
@@ -838,17 +838,17 @@ void renderRiver()
 
 	// top
 	glColor3f(0.18f, 0.55f, 0.18f);
-	glVertex3f(100.0f, -1.0f, -50.0f);	// top-right of top
-	glVertex3f(-100.0f, -1.0f, -50.0f); // top-left of top
-	glVertex3f(-50.0f, -1.0f, 10.0f);	// bottom-left of top
-	glVertex3f(50.0f, -1.0f, 10.0f);	// bottom-right of top
+	glVertex3f(1100.0f, -1.0f, -50.0f);	 // top-right of top
+	glVertex3f(-1100.0f, -1.0f, -50.0f); // top-left of top
+	glVertex3f(-100.0f, -1.0f, 10.0f);	 // bottom-left of top
+	glVertex3f(100.0f, -1.0f, 10.0f);	 // bottom-right of top
 
 	// bottom
 	glColor3f(1.0f, 1.0f, 0.0f);
-	glVertex3f(25.0f, -10.0f, 10.0f);  // top-right of bottom
-	glVertex3f(-25.0f, -10.0f, 10.0f); // top-left of bottom
-	glVertex3f(-25.0f, -10.0f, -1.0f); // bottom-left of bottom
-	glVertex3f(25.0f, -10.0f, -1.0f);  // bottom-right of bottom
+	glVertex3f(100.0f, -10.0f, 10.0f);	// top-right of bottom
+	glVertex3f(-100.0f, -10.0f, 10.0f); // top-left of bottom
+	glVertex3f(-100.0f, -10.0f, -1.0f); // bottom-left of bottom
+	glVertex3f(100.0f, -10.0f, -1.0f);	// bottom-right of bottom
 
 	glEnd();
 }
@@ -862,8 +862,8 @@ void renderBridge()
 	glColor3f(0.25f, 0.25f, 0.25f);
 	glVertex3f(10.0f, -0.99f, -70.0f);
 	glVertex3f(-10.0f, -0.99f, -70.0f);
-	glVertex3f(-10.0f, -0.99f, 10.0f);
-	glVertex3f(10.0f, -0.99f, 10.0f);
+	glVertex3f(-10.0f, -0.99f, 20.0f);
+	glVertex3f(10.0f, -0.99f, 20.0f);
 
 	glPushMatrix();
 	renderBridgeSides();
