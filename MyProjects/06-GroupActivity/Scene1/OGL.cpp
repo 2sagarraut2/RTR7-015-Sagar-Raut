@@ -1088,8 +1088,8 @@ void renderFloorAndWalls()
 	drawBox(-2.0f, 8.0f, -1.0f, 4.0f, 17.0f, -0.5f, 0.5f, 0.5f, 0.5f);
 
 	//  SIDE WALLS
-	drawBox(16.5f, -1.0f, -0.5f, 17.0f, 17.0f, 0.5f, 0.3f, 0.7f, 0.1f);
-	drawBox(-17.0f, -1.0f, -0.5f, -16.5f, 17.0f, 0.5f, 0.3f, 0.7f, 0.1f);
+	drawBox(16.5f, -1.0f, -17.5f, 17.0f, 17.0f, 17.5f, 0.3f, 0.7f, 0.1f);
+	drawBox(-17.0f, -1.0f, -17.5f, -16.5f, 17.0f, 17.5f, 0.3f, 0.7f, 0.1f);
 
 	//  BASEBOARD
 	drawBox(-17.0f, -1.0f, -0.5f, 17.0f, -0.6f, -0.4f, 0.9f, 0.9f, 0.9f);

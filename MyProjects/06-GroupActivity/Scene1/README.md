@@ -3,6 +3,7 @@ keyboard
 mouse
 table
 chair
+tiles on floor
 phone
 character 1
 character 2
