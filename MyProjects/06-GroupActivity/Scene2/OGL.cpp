@@ -1215,6 +1215,39 @@ void renderCar()
 	glVertex3f(-2.65f, 1.35f, 1.0f);
 
 	glEnd();
+
+	// =========================================================
+	// SIDE WINDOWS
+	// =========================================================
+
+	glBegin(GL_QUADS);
+	glColor3f(0.08f, 0.12f, 0.16f); // Dark tinted glass
+
+	// Right-side front window
+	glVertex3f(-1.7f, 1.85f, 1.92f);
+	glVertex3f(0.0f, 1.85f, 1.92f);
+	glVertex3f(0.0f, 0.65f, 1.92f);
+	glVertex3f(-1.7f, 0.65f, 1.92f);
+
+	// Right-side rear window
+	glVertex3f(0.1f, 1.85f, 1.92f);
+	glVertex3f(1.7f, 1.85f, 1.92f);
+	glVertex3f(1.7f, 0.65f, 1.92f);
+	glVertex3f(0.1f, 0.65f, 1.92f);
+
+	// Left-side front window
+	glVertex3f(-1.7f, 1.85f, -1.92f);
+	glVertex3f(0.0f, 1.85f, -1.92f);
+	glVertex3f(0.0f, 0.65f, -1.92f);
+	glVertex3f(-1.7f, 0.65f, -1.92f);
+
+	// Left-side rear window
+	glVertex3f(0.1f, 1.85f, -1.92f);
+	glVertex3f(1.7f, 1.85f, -1.92f);
+	glVertex3f(1.7f, 0.65f, -1.92f);
+	glVertex3f(0.1f, 0.65f, -1.92f);
+
+	glEnd();
 }
 
 void drawCylinder(float baseRadius, float topRadius, float height, int slices, bool caps)
