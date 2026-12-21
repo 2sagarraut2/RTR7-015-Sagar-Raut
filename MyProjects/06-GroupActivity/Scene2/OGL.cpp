@@ -65,7 +65,9 @@ GLfloat upY = 1.0f;
 GLfloat upZ = 0.0f;
 
 // car movement
-GLfloat moveCarAhead = 0.0f;
+float moveCarAhead = 0.0f;
+float moveAfterTurn = 0.0f;
+float turnAngle = 0.0f;
 
 // Entery point function
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -726,11 +728,11 @@ void render(void)
 			  upX, upY, upZ);				   // up vector
 
 	glPushMatrix();
-	renderGroundForBuildings();
+	renderBackdrop();
 	glPopMatrix();
 
 	glPushMatrix();
-	renderBackdrop();
+	renderGroundForBuildings();
 	glPopMatrix();
 
 	glPushMatrix();
@@ -746,10 +748,21 @@ void render(void)
 
 	glPushMatrix();
 
-	glTranslatef(0.0f, 0.0f, moveCarAhead);
+	if (turnAngle == 0.0f)
+	{
+		glTranslatef(0.0f, 0.0f, moveCarAhead);
+	}
+	else
+	{
+		glTranslatef(moveAfterTurn, 0.0f, -50.0f);
+		glRotatef(turnAngle, 0.0f, 1.0f, 0.0f);
+	}
+
 	glTranslatef(0.0f, 0.8f, 0.0f);
 	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+
 	renderCar();
+
 	glPopMatrix();
 
 	// BUILDING ONE ROW STARTING
@@ -1452,7 +1465,7 @@ void renderGroundForBuildings()
 	glColor3f(0.35f, 0.45f, 0.38f); // dewy, muted morning green
 	glBegin(GL_QUADS);
 
-	glVertex3f(100.0f, -1.1f, 10.0f);	 // top-right of bottom
+	glVertex3f(100.0f, -1.1f, 100.0f);	 // top-right of bottom
 	glVertex3f(-100.0f, -1.1f, 100.0f);	 // top-left of bottom
 	glVertex3f(-100.0f, -1.1f, -100.0f); // bottom-left of bottom
 	glVertex3f(100.0f, -1.1f, -100.0f);	 // bottom-right of bottom
@@ -1514,11 +1527,19 @@ void renderBackdrop()
 
 void update(void)
 {
-	moveCarAhead = moveCarAhead - 0.002f;
-
-	if (moveCarAhead <= -30.0f)
+	if (turnAngle == 0.0f)
 	{
-		moveCarAhead = 0.0f;
+		moveCarAhead -= 0.002f;
+
+		if (moveCarAhead <= -50.0f)
+		{
+			moveCarAhead = -50.0f;
+			turnAngle = -90.0f;
+		}
+	}
+	else
+	{
+		moveAfterTurn += 0.002f;
 	}
 }
 
