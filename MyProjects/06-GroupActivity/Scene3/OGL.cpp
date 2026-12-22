@@ -1080,14 +1080,14 @@ void renderCar()
 	glVertex3f(2.0f, 0.5f, -2.0f); // bottom-right of right
 
 	// back
-	// glColor3f(0.0f, 0.0f, 1.0f);
+	// glColor3f(1.0f, 0.0f, 0.0f);	// red
 	glVertex3f(2.0f, 2.0f, -2.0f);	// top-right of back
 	glVertex3f(-2.0f, 2.0f, -2.0f); // top-left of back
 	glVertex3f(-2.0f, 0.5f, -2.0f); // bottom-left of back
 	glVertex3f(2.0f, 0.5f, -2.0f);	// bottom-right of back
 
 	// left
-	// glColor3f(1.0f, 1.0f, 0.0f);
+	glColor3f(0.0f, 1.0f, 0.0f);
 	glVertex3f(-2.0f, 2.0f, 2.0f);	// top-right of left
 	glVertex3f(-2.0f, 2.0f, -2.0f); // top-left of left
 	glVertex3f(-2.0f, 0.5f, -2.0f); // bottom-left of left
@@ -1120,31 +1120,35 @@ void renderCar()
 	// RIGHT FRONT PART
 	// glColor3f(1.0f, 0.0f, 1.0f);
 
+	// glColor3f(1.0f, 0.0f, 0.0f); // red
 	glVertex3f(2.0f, 2.0f, 2.0f);
 	glVertex3f(2.0f, 0.5f, 2.0f);
 	glVertex3f(2.0f, 2.0f, 2.0f);
 	glVertex3f(3.5f, 0.5f, 2.0f);
 
 	// RIGHT BACK PART
+	// glColor3f(1.0f, 0.0f, 0.0f); // red
 	glVertex3f(2.0f, 2.0f, -2.0f);
 	glVertex3f(2.0f, 0.5f, -2.0f);
 	glVertex3f(2.0f, 2.0f, -2.0f);
 	glVertex3f(3.5f, 0.5f, -2.0f);
 
 	// LEFT PART
+	glColor3f(0.0f, 1.0f, 0.0f);
 	glVertex3f(-2.0f, 2.0f, 2.0f);	// top-right of left
 	glVertex3f(-2.0f, 2.0f, -2.0f); // top-left of left
 	glVertex3f(-3.5f, 0.5f, -2.0f); // top-left of left
 	glVertex3f(-3.5f, 0.5f, 2.0f);	// top-right of left
 
 	// LEFT FRONT PART
-
+	// glColor3f(1.0f, 0.0f, 0.0f); // red
 	glVertex3f(-2.0f, 2.0f, 2.0f);
 	glVertex3f(-2.0f, 0.5f, 2.0f);
 	glVertex3f(-2.0f, 2.0f, 2.0f);
 	glVertex3f(-3.5f, 0.5f, 2.0f);
 
 	// LEFT BACK PART
+	// glColor3f(1.0f, 0.0f, 0.0f); // red
 	glVertex3f(-2.0f, 2.0f, -2.0f);
 	glVertex3f(-2.0f, 0.5f, -2.0f);
 	glVertex3f(-2.0f, 2.0f, -2.0f);
@@ -1153,6 +1157,7 @@ void renderCar()
 	glEnd();
 
 	// BOTTOM BODY
+	glColor3f(0.0f, 1.0f, 0.0f);
 	glBegin(GL_QUADS);
 
 	// CENTRE PART
@@ -1371,6 +1376,46 @@ void renderCar()
 	glVertex3f(-2.65f, 1.35f, 1.0f);
 
 	glEnd();
+
+	// SIDE WINDOWS
+
+	glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_DST_ALPHA);
+	glDepthMask(GL_FALSE);
+
+	glBegin(GL_QUADS);
+
+	glColor3f(0.08f, 0.12f, 0.16f);
+
+	// RIGHT SIDE FRONT WINDOW
+	glVertex3f(-2.0f, 1.90f, 2.01f);
+	glVertex3f(0.0f, 1.90f, 2.01f);
+	glVertex3f(0.0f, 0.60f, 2.01f);
+	glVertex3f(-3.25f, 0.60f, 2.01f);
+
+	// RIGHT SIDE BACK WINDOW
+	glVertex3f(0.2f, 1.90f, 2.01f);
+	glVertex3f(2.0f, 1.90f, 2.01f);
+	glVertex3f(3.25f, 0.60f, 2.01f);
+	glVertex3f(0.2f, 0.60f, 2.01f);
+
+	// LEFT SIDE FRONT WINDOW
+	glVertex3f(-2.0f, 1.90f, -2.01f);
+	glVertex3f(0.0f, 1.90f, -2.01f);
+	glVertex3f(0.0f, 0.60f, -2.01f);
+	glVertex3f(-3.25f, 0.60f, -2.01f);
+
+	// LEFT SIDE BACK WINDOW
+	glVertex3f(0.2f, 1.90f, -2.01f);
+	glVertex3f(2.0f, 1.90f, -2.01f);
+	glVertex3f(3.25f, 0.60f, -2.01f);
+	glVertex3f(0.2f, 0.60f, -2.01f);
+
+	glEnd();
+
+	glPopAttrib();
 }
 
 void drawCylinder(float baseRadius, float topRadius, float height, int slices, bool caps)
