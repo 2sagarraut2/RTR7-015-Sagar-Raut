@@ -32,6 +32,9 @@
 #define WIN_HEIGHT 600
 #define CYL_PI 3.14159265358979f
 
+// texture variables
+GLuint directionBoardTexture = 0;
+
 // global function declarations
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 
@@ -65,7 +68,7 @@ GLfloat upY = 1.0f;
 GLfloat upZ = 0.0f;
 
 // car movement
-GLfloat moveCarAhead = -70.0f;
+GLfloat moveCarAhead = 20.0f;
 
 // Entery point function
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -533,9 +536,10 @@ int initialise(void)
 	printGLInfo();
 
 	// enable depth
-	glShadeModel(GL_SMOOTH);			   // shading smooth
-	glClearDepth(1.0f);					   // reset all depth values to 1
-	glEnable(GL_DEPTH_TEST);			   // depth test
+	glShadeModel(GL_SMOOTH); // shading smooth
+	glClearDepth(1.0f);		 // reset all depth values to 1
+	glEnable(GL_DEPTH_TEST); // depth test
+	glDepthFunc(GL_LESS);
 	glDepthFunc(GL_LEQUAL);				   // less than equal
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, // remove all the artifacts like distortion
 		   GL_NICEST);					   // do it nicest
@@ -545,11 +549,11 @@ int initialise(void)
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // here we selected color to clear screen color
 
 	// load textures
-	// if (loadGLTexturePNGFile(&desktopTexture, "./desktop.png") == FALSE)
-	// {
-	// 	fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to load desktop texture\n");
-	// 	return -6;
-	// }
+	if (loadGLTexturePNGFile(&directionBoardTexture, "./directionboard.png") == FALSE)
+	{
+		fprintf(SR_gpFile, "SSR: loadGLTexturePNGFile(): failed to load direction board texture\n");
+		return -6;
+	}
 
 	// enable texturing
 	glEnable(GL_TEXTURE_2D);
@@ -739,19 +743,19 @@ void render(void)
 
 	// CAR
 	glPushMatrix();
-	// glTranslatef(0.0f, 0.8f, moveCarAhead);
-	glRotatef(270.0f, 0.0f, 1.0f, 0.0f);
+	glTranslatef(0.0f, 0.8f, moveCarAhead);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
 	renderCar();
 	glPopMatrix();
 	// CAR
 
-	// KilometerMark
-	kilometerMark();
-	// KilometerMark
+	// // KilometerMark
+	// kilometerMark();
+	// // KilometerMark
 
 	// directionboard
 	glPushMatrix();
-	// glTranslatef(0.0f, 0.0f, -30.0f);
+	glTranslatef(0.0f, 0.0f, -30.0f);
 	renderDirectionBoard();
 	glPopMatrix();
 	// directionboard
@@ -863,7 +867,9 @@ void renderRiver()
 
 void renderBridge()
 {
+	// function declarations
 	void renderBridgeSides();
+	void renderRoadCenterStripes();
 
 	// Bridge road
 	glBegin(GL_QUADS);
@@ -872,6 +878,20 @@ void renderBridge()
 	glVertex3f(-10.0f, -0.99f, -70.0f);
 	glVertex3f(-10.0f, -0.99f, 20.0f);
 	glVertex3f(10.0f, -0.99f, 20.0f);
+
+	// Road side stripes
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex3f(-8.5f, -0.98f, -70.0f);
+	glVertex3f(-9.0f, -0.98f, -70.0f);
+	glVertex3f(-9.0f, -0.98f, 20.0f);
+	glVertex3f(-8.5f, -0.98f, 20.0f);
+
+	glVertex3f(8.5f, -0.98f, -70.0f);
+	glVertex3f(9.0f, -0.98f, -70.0f);
+	glVertex3f(9.0f, -0.98f, 20.0f);
+	glVertex3f(8.5f, -0.98f, 20.0f);
+
+	glEnd();
 
 	glPushMatrix();
 	renderBridgeSides();
@@ -890,7 +910,41 @@ void renderBridge()
 	// renderBridgeSides();
 	glPopMatrix();
 
-	// glColor3f(0.25f, 0.25f, 0.25f);
+	// road centre strips
+	glPushMatrix();
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glTranslatef(0.0f, 0.0f, -10.0f);
+	renderRoadCenterStripes();
+	glPopMatrix();
+}
+
+void renderRoadCenterStripes()
+{
+	glColor3f(1.0f, 1.0f, 1.0f);
+
+	glBegin(GL_QUADS);
+
+	// Center stripe
+	glVertex3f(-0.25f, -0.97f, 15.0f);
+	glVertex3f(0.25f, -0.97f, 15.0f);
+	glVertex3f(0.25f, -0.97f, 20.0f);
+	glVertex3f(-0.25f, -0.97f, 20.0f);
+
+	glEnd();
 }
 
 void renderBridgeSides()
@@ -1430,54 +1484,9 @@ void renderDirectionBoard()
 {
 	// function declaration
 	void drawCylinder(float baseRadius, float topRadius, float height, int slices, bool caps);
+	void renderActualDirectionBoard();
 
-	glPushMatrix();
-	glTranslatef(0.0f, 10.0f, 0.8f);
-	glBegin(GL_QUADS);
-	// front
-	glColor3f(1.0f, 0.0f, 0.0f);
-	glVertex3f(15.0f, 1.0f, 0.1f);	 // top-right of front
-	glVertex3f(-15.0f, 1.0f, 0.1f);	 // top-left of front
-	glVertex3f(-15.0f, -1.0f, 0.1f); // bottom-left of front
-	glVertex3f(15.0f, -1.0f, 0.1f);	 // bottom-right of front
-
-	// right
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(15.0f, 1.0f, -0.0001f);	// top-right of right
-	glVertex3f(15.0f, 1.0f, 0.0001f);	// top-left of right
-	glVertex3f(15.0f, -1.0f, 0.0001f);	// bottom-left of right
-	glVertex3f(15.0f, -1.0f, -0.0001f); // bottom-right of right
-
-	// back
-	glColor3f(0.0f, 0.0f, 1.0f);
-	glVertex3f(15.0f, 1.0f, -0.0001f);	 // top-right of back
-	glVertex3f(-15.0f, 1.0f, -0.0001f);	 // top-left of back
-	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of back
-	glVertex3f(15.0f, -1.0f, -0.0001f);	 // bottom-right of back
-
-	// left
-	glColor3f(0.0f, 1.0f, 1.0f);
-	glVertex3f(-15.0f, 1.0f, 0.0001f);	 // top-right of left
-	glVertex3f(-15.0f, 1.0f, -0.0001f);	 // top-left of left
-	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of left
-	glVertex3f(-15.0f, -1.0f, 0.0001f);	 // bottom-right of left
-
-	// top
-	glColor3f(1.0f, 0.0f, 1.0f);
-	glVertex3f(15.0f, 1.0f, -0.0001f);	// top-right of top
-	glVertex3f(-15.0f, 1.0f, -0.0001f); // top-left of top
-	glVertex3f(-15.0f, 1.0f, 0.0001f);	// bottom-left of top
-	glVertex3f(15.0f, 1.0f, 0.0001f);	// bottom-right of top
-
-	// bottom
-	glColor3f(1.0f, 1.0f, 0.0f);
-	glVertex3f(15.0f, -1.0f, 0.0001f);	 // top-right of bottom
-	glVertex3f(-15.0f, -1.0f, 0.0001f);	 // top-left of bottom
-	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of bottom
-	glVertex3f(15.0f, -1.0f, -0.0001f);	 // bottom-right of bottom
-
-	glEnd();
-	glPopMatrix();
+	renderActualDirectionBoard();
 
 	glPushMatrix();
 	glTranslatef(-12.0f, 0.0f, 0.0f);
@@ -1485,6 +1494,66 @@ void renderDirectionBoard()
 	drawCylinder(0.8f, 0.8f, 20.0f, 40, FALSE);
 	glTranslatef(24.0f, 0.0f, 0.0f);
 	drawCylinder(0.8f, 0.8f, 20.0f, 40, FALSE);
+	glPopMatrix();
+}
+
+void renderActualDirectionBoard()
+{
+	glPushMatrix();
+	glTranslatef(0.0f, 10.0f, 0.8f);
+
+	glBindTexture(GL_TEXTURE_2D, directionBoardTexture);
+
+	glBegin(GL_QUADS);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	// front
+	// glColor3f(1.0f, 0.0f, 0.0f);
+	glTexCoord2f(1.0f, 0.0f);
+	glVertex3f(15.0f, 1.0f, 0.1f); // top-right of front
+	glTexCoord2f(0.0f, 0.0f);
+	glVertex3f(-15.0f, 1.0f, 0.1f); // top-left of front
+	glTexCoord2f(0.0f, 1.0f);
+	glVertex3f(-15.0f, -1.0f, 0.1f); // bottom-left of front
+	glTexCoord2f(1.0f, 1.0f);
+	glVertex3f(15.0f, -1.0f, 0.1f); // bottom-right of front
+
+	// right
+	// glColor3f(0.0f, 1.0f, 0.0f);
+	glVertex3f(15.0f, 1.0f, -0.0001f);	// top-right of right
+	glVertex3f(15.0f, 1.0f, 0.0001f);	// top-left of right
+	glVertex3f(15.0f, -1.0f, 0.0001f);	// bottom-left of right
+	glVertex3f(15.0f, -1.0f, -0.0001f); // bottom-right of right
+
+	// back
+	// glColor3f(0.0f, 0.0f, 1.0f);
+	glVertex3f(15.0f, 1.0f, -0.0001f);	 // top-right of back
+	glVertex3f(-15.0f, 1.0f, -0.0001f);	 // top-left of back
+	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of back
+	glVertex3f(15.0f, -1.0f, -0.0001f);	 // bottom-right of back
+
+	// left
+	// glColor3f(0.0f, 1.0f, 1.0f);
+	glVertex3f(-15.0f, 1.0f, 0.0001f);	 // top-right of left
+	glVertex3f(-15.0f, 1.0f, -0.0001f);	 // top-left of left
+	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of left
+	glVertex3f(-15.0f, -1.0f, 0.0001f);	 // bottom-right of left
+
+	// top
+	// glColor3f(1.0f, 0.0f, 1.0f);
+	glVertex3f(15.0f, 1.0f, -0.0001f);	// top-right of top
+	glVertex3f(-15.0f, 1.0f, -0.0001f); // top-left of top
+	glVertex3f(-15.0f, 1.0f, 0.0001f);	// bottom-left of top
+	glVertex3f(15.0f, 1.0f, 0.0001f);	// bottom-right of top
+
+	// bottom
+	// glColor3f(1.0f, 1.0f, 0.0f);
+	glVertex3f(15.0f, -1.0f, 0.0001f);	 // top-right of bottom
+	glVertex3f(-15.0f, -1.0f, 0.0001f);	 // top-left of bottom
+	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of bottom
+	glVertex3f(15.0f, -1.0f, -0.0001f);	 // bottom-right of bottom
+
+	glEnd();
+	glBindTexture(GL_TEXTURE_2D, 0);
 	glPopMatrix();
 }
 
@@ -1547,11 +1616,11 @@ void drawCylinder(float baseRadius, float topRadius, float height, int slices, b
 
 void update(void)
 {
-	moveCarAhead = moveCarAhead + 0.002f;
+	moveCarAhead = moveCarAhead - 0.002f;
 
-	if (moveCarAhead >= 20.0f)
+	if (moveCarAhead <= -70.0f)
 	{
-		moveCarAhead = -70.0f;
+		moveCarAhead = 20.0f;
 	}
 }
 
@@ -1565,11 +1634,11 @@ void uninitialise(void)
 		SR_bFullscreen = FALSE;
 	}
 
-	// if (desktopTexture)
-	// {
-	// 	glDeleteTextures(1, &desktopTexture);
-	// 	desktopTexture = 0;
-	// }
+	if (directionBoardTexture)
+	{
+		glDeleteTextures(1, &directionBoardTexture);
+		directionBoardTexture = 0;
+	}
 
 	// first check the current context and if it is then unmake it
 	if (wglGetCurrentContext() == SR_ghrc)

@@ -1,17 +1,17 @@
-Desktop
-keyboard
-mouse
-table
-chair
-phone
+Desktop --
+keyboard --
+mouse --
+table --
+chair --
+phone --
 character 1
 character 2
-car
-road
-board
-window
+car --
+road --
+board --
+window --
 kokan house
-mangoo garden
+mango garden
 mountains
 wheat farm
 well
