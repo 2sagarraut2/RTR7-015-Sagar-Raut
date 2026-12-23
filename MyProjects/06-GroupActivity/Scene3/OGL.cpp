@@ -689,6 +689,7 @@ void render(void)
 	void renderBridge();
 	void renderCar();
 	void kilometerMark();
+	void renderDirectionBoard();
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
@@ -738,7 +739,7 @@ void render(void)
 
 	// CAR
 	glPushMatrix();
-	glTranslatef(0.0f, 0.8f, moveCarAhead);
+	// glTranslatef(0.0f, 0.8f, moveCarAhead);
 	glRotatef(270.0f, 0.0f, 1.0f, 0.0f);
 	renderCar();
 	glPopMatrix();
@@ -747,6 +748,13 @@ void render(void)
 	// KilometerMark
 	kilometerMark();
 	// KilometerMark
+
+	// directionboard
+	glPushMatrix();
+	// glTranslatef(0.0f, 0.0f, -30.0f);
+	renderDirectionBoard();
+	glPopMatrix();
+	// directionboard
 
 	// Until this command excution all are the just insruction set or just command to excuate
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); // Acutall draw the command which is read by IMGUI:Render
@@ -1416,6 +1424,68 @@ void renderCar()
 	glEnd();
 
 	glPopAttrib();
+}
+
+void renderDirectionBoard()
+{
+	// function declaration
+	void drawCylinder(float baseRadius, float topRadius, float height, int slices, bool caps);
+
+	glPushMatrix();
+	glTranslatef(0.0f, 10.0f, 0.8f);
+	glBegin(GL_QUADS);
+	// front
+	glColor3f(1.0f, 0.0f, 0.0f);
+	glVertex3f(15.0f, 1.0f, 0.1f);	 // top-right of front
+	glVertex3f(-15.0f, 1.0f, 0.1f);	 // top-left of front
+	glVertex3f(-15.0f, -1.0f, 0.1f); // bottom-left of front
+	glVertex3f(15.0f, -1.0f, 0.1f);	 // bottom-right of front
+
+	// right
+	glColor3f(0.0f, 1.0f, 0.0f);
+	glVertex3f(15.0f, 1.0f, -0.0001f);	// top-right of right
+	glVertex3f(15.0f, 1.0f, 0.0001f);	// top-left of right
+	glVertex3f(15.0f, -1.0f, 0.0001f);	// bottom-left of right
+	glVertex3f(15.0f, -1.0f, -0.0001f); // bottom-right of right
+
+	// back
+	glColor3f(0.0f, 0.0f, 1.0f);
+	glVertex3f(15.0f, 1.0f, -0.0001f);	 // top-right of back
+	glVertex3f(-15.0f, 1.0f, -0.0001f);	 // top-left of back
+	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of back
+	glVertex3f(15.0f, -1.0f, -0.0001f);	 // bottom-right of back
+
+	// left
+	glColor3f(0.0f, 1.0f, 1.0f);
+	glVertex3f(-15.0f, 1.0f, 0.0001f);	 // top-right of left
+	glVertex3f(-15.0f, 1.0f, -0.0001f);	 // top-left of left
+	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of left
+	glVertex3f(-15.0f, -1.0f, 0.0001f);	 // bottom-right of left
+
+	// top
+	glColor3f(1.0f, 0.0f, 1.0f);
+	glVertex3f(15.0f, 1.0f, -0.0001f);	// top-right of top
+	glVertex3f(-15.0f, 1.0f, -0.0001f); // top-left of top
+	glVertex3f(-15.0f, 1.0f, 0.0001f);	// bottom-left of top
+	glVertex3f(15.0f, 1.0f, 0.0001f);	// bottom-right of top
+
+	// bottom
+	glColor3f(1.0f, 1.0f, 0.0f);
+	glVertex3f(15.0f, -1.0f, 0.0001f);	 // top-right of bottom
+	glVertex3f(-15.0f, -1.0f, 0.0001f);	 // top-left of bottom
+	glVertex3f(-15.0f, -1.0f, -0.0001f); // bottom-left of bottom
+	glVertex3f(15.0f, -1.0f, -0.0001f);	 // bottom-right of bottom
+
+	glEnd();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-12.0f, 0.0f, 0.0f);
+	glColor3f(0.74f, 0.76f, 0.78f);
+	drawCylinder(0.8f, 0.8f, 20.0f, 40, FALSE);
+	glTranslatef(24.0f, 0.0f, 0.0f);
+	drawCylinder(0.8f, 0.8f, 20.0f, 40, FALSE);
+	glPopMatrix();
 }
 
 void drawCylinder(float baseRadius, float topRadius, float height, int slices, bool caps)

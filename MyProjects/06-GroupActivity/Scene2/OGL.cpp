@@ -911,14 +911,13 @@ void renderCar()
 
 	// CENTRE PART
 	// front
-	// glColor3f(1.0f, 0.0f, 0.0f);
+	glColor3f(0.0f, 1.0f, 0.0f);
 	glVertex3f(2.0f, 2.0f, 2.0f);  // top-right of front
 	glVertex3f(-2.0f, 2.0f, 2.0f); // top-left of front
 	glVertex3f(-2.0f, 0.5f, 2.0f); // bottom-left of front
 	glVertex3f(2.0f, 0.5f, 2.0f);  // bottom-right of front
 
 	// right
-	glColor3f(0.0f, 1.0f, 0.0f);
 	glVertex3f(2.0f, 2.0f, -2.0f); // top-right of right
 	glVertex3f(2.0f, 2.0f, 2.0f);  // top-left of right
 	glVertex3f(2.0f, 0.5f, 2.0f);  // bottom-left of right
@@ -1232,7 +1231,7 @@ void renderCar()
 
 	glBegin(GL_QUADS);
 
-	glColor3f(0.0f, 0.0f, 0.0f);
+	glColor3f(0.08f, 0.12f, 0.16f);
 
 	// RIGHT SIDE FRONT WINDOW
 	glVertex3f(-2.0f, 1.90f, 2.01f);
