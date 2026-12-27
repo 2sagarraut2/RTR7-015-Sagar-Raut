@@ -9,6 +9,7 @@
 #include <gl\GLU.h> // Graphic library utility functions header file
 
 #include "OGL.h"
+#include "OldCar.h" // the old car: renderOldCar(), updateOldCar(), drawCylinder()
 
 #ifndef GL_CLAMP_TO_EDGE
 #define GL_CLAMP_TO_EDGE 0x812F
@@ -29,6 +30,7 @@
 // macros
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
+#define CYL_PI 3.14159265358979f
 
 // texture variable
 GLuint desktopTexture = 0;
@@ -541,6 +543,28 @@ int initialise(void)
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, // remove all the artifacts like distortion
 		   GL_NICEST);					   // do it nicest
 
+	// one sun-like light for the car. its parameters are set once here
+	// (modelview is still identity, so the position is a WORLD position);
+	// renderOldCar() switches GL_LIGHTING on/off around the car only
+	GLfloat lightPos[] = {8.0f, 14.0f, 4.0f, 1.0f};	  // high up, in front of the car
+	GLfloat lightAmb[] = {0.75f, 0.75f, 0.75f, 1.0f}; // HIGH ambient: almost flat colour
+	GLfloat lightDif[] = {0.3f, 0.3f, 0.3f, 1.0f};	  // LOW diffuse: only a touch of
+	// shading, so a face looking at the light and a face looking away are
+	// almost the same shade (no neon-bright vs dark-green mismatch)
+	glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
+	glLightfv(GL_LIGHT0, GL_AMBIENT, lightAmb);
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDif);
+	glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE); // light faces seen from inside too
+
+	// VERY subtle highlight only. Strong specular was projecting hot
+	// patches onto the faces angled toward the light (the A/C-pillar
+	// wedges) and made those faces look like a different colour.
+	// 0.02 + wide spread: leaves only the tiniest sheen on the
+	// head/taillamps, nothing that can blow out the body panels.
+	GLfloat spec[] = {0.02f, 0.02f, 0.02f, 1.0f};
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, spec);
+	glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 8.0f);
+
 	// choose screen clearing color as blue
 	// red green blue alpha
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // here we selected color to clear screen color
@@ -706,6 +730,7 @@ void render(void)
 	// function declarations
 	void renderFloorAndWalls();
 	void renderFullCar();
+	void renderOldCar();
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
@@ -746,7 +771,9 @@ void render(void)
 	// glPopMatrix();
 
 	glPushMatrix();
-	renderFullCar();
+	glScalef(1.0f, 1.0f, 1.0f); // scale 0 here was hiding the whole car
+	// renderFullCar(); // our car - swap the two calls to switch cars
+	renderOldCar(); // the old (reference) car, rebuilt hollow + gapless
 	glPopMatrix();
 
 	// Until this command excution all are the just insruction set or just command to excuate
@@ -762,21 +789,24 @@ void renderFullCar()
 
 	// BOTTOM PART OF THE CAR
 	// actual bottom layer
-	glColor3f(0.2f, 0.2f, 0.2f);
+	glColor3f(0.08f, 0.08f, 0.08f);
+	glNormal3f(0.0f, -1.0f, 0.0f); // bottom faces down
 	glVertex3f(-2.0f, -1.0f, 0.0f);
 	glVertex3f(-2.0f, -1.0f, 8.5f);
 	glVertex3f(2.0f, -1.0f, 8.5f);
 	glVertex3f(2.0f, -1.0f, 0.0f);
 
 	// bottom front slated part
-	glColor3f(0.0f, 1.0f, 0.0f);
+	glColor3f(0.35f, 0.35f, 0.35f);
+	glNormal3f(0.0f, -0.857f, -0.514f); // slants down / forward
 	glVertex3f(-2.0f, -1.0f, 0.0f);
 	glVertex3f(2.0f, -1.0f, 0.0f);
 	glVertex3f(2.0f, -0.7f, -0.5f);
 	glVertex3f(-2.0f, -0.7f, -0.5f);
 
 	// bottom back slanted part
-	glColor3f(0.0f, 1.0f, 0.0f);
+	glColor3f(0.35f, 0.35f, 0.35f);
+	glNormal3f(0.0f, -0.555f, 0.832f); // slants down / backward
 	glVertex3f(-2.0f, -1.0f, 8.5f);
 	glVertex3f(2.0f, -1.0f, 8.5f);
 	glVertex3f(2.0f, -0.7f, 8.7f);
@@ -784,21 +814,24 @@ void renderFullCar()
 
 	// BONET PART
 	// actual bonet
-	glColor3f(0.2f, 0.2f, 0.2f);
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(0.0f, 1.0f, 0.0f); // bonet faces up
 	glVertex3f(-2.0f, 0.5f, 0.0f);
 	glVertex3f(-2.0f, 0.5f, 2.5f);
 	glVertex3f(2.0f, 0.5f, 2.5f);
 	glVertex3f(2.0f, 0.5f, 0.0f);
 
 	// bonet front top slanted part
-	glColor3f(0.0f, 1.0f, 0.0f);
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(0.0f, 0.707f, -0.707f); // slants up / forward
 	glVertex3f(-2.0f, 0.5f, 0.0f);
 	glVertex3f(2.0f, 0.5f, 0.0f);
 	glVertex3f(2.0f, 0.3f, -0.2f);
 	glVertex3f(-2.0f, 0.3f, -0.2f);
 
 	// bonet front part - grills will go here
-	glColor3f(0.2f, 0.2f, 0.2f);
+	glColor3f(0.05f, 0.05f, 0.05f);
+	glNormal3f(0.0f, 0.287f, -0.958f); // grill faces forward
 	glVertex3f(2.0f, 0.3f, -0.2f);
 	glVertex3f(-2.0f, 0.3f, -0.2f);
 	glVertex3f(-2.0f, -0.7f, -0.5f);
@@ -806,79 +839,127 @@ void renderFullCar()
 
 	// TOP PART
 	// actual top part
-	glColor3f(0.2f, 0.2f, 0.2f);
-	glVertex3f(-2.0f, 2.5f, 3.5f);
-	glVertex3f(-2.0f, 2.5f, 8.5f);
-	glVertex3f(2.0f, 2.5f, 8.5f);
-	glVertex3f(2.0f, 2.5f, 3.5f);
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(0.0f, 1.0f, 0.0f); // roof faces up
+	glVertex3f(-2.0f, 2.0f, 3.5f);
+	glVertex3f(-2.0f, 2.0f, 8.5f);
+	glVertex3f(2.0f, 2.0f, 8.5f);
+	glVertex3f(2.0f, 2.0f, 3.5f);
 
 	// top back slanted edge
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(-2.0f, 2.5f, 8.5f);
-	glVertex3f(2.0f, 2.5f, 8.5f);
-	glVertex3f(2.0f, 2.3f, 8.7f);
-	glVertex3f(-2.0f, 2.3f, 8.7f);
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(0.0f, 0.707f, 0.707f); // slants up / backward
+	glVertex3f(-2.0f, 2.0f, 8.5f);
+	glVertex3f(2.0f, 2.0f, 8.5f);
+	glVertex3f(2.0f, 1.8f, 8.7f);
+	glVertex3f(-2.0f, 1.8f, 8.7f);
+
+	// top left side
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(-1.0f, 0.0f, 0.0f); // faces left
+	glVertex3f(-2.0f, 1.8f, 3.4f);
+	glVertex3f(-2.0f, 1.8f, 8.7f);
+	glVertex3f(-2.0f, 2.0f, 8.5f);
+	glVertex3f(-2.0f, 2.0f, 3.5f);
+
+	// top right side
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(1.0f, 0.0f, 0.0f); // faces right
+	glVertex3f(2.0f, 1.8f, 3.4f);
+	glVertex3f(2.0f, 1.8f, 8.7f);
+	glVertex3f(2.0f, 2.0f, 8.5f);
+	glVertex3f(2.0f, 2.0f, 3.5f);
 
 	// BACK PART
 	// rear glass top border
-	glColor3f(0.2f, 0.2f, 0.2f);
-	glVertex3f(2.0f, 2.3f, 8.7f);
-	glVertex3f(-2.0f, 2.3f, 8.7f);
-	glVertex3f(-2.0f, 2.1f, 8.7f);
-	glVertex3f(2.0f, 2.1f, 8.7f);
+	glColor3f(0.03f, 0.03f, 0.03f);
+	glNormal3f(0.0f, 0.0f, 1.0f); // faces back
+	glVertex3f(2.0f, 1.8f, 8.7f);
+	glVertex3f(-2.0f, 1.8f, 8.7f);
+	glVertex3f(-2.0f, 1.6f, 8.7f);
+	glVertex3f(2.0f, 1.6f, 8.7f);
 
 	// rear glass bottom border
-	glColor3f(0.2f, 0.2f, 0.2f);
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(0.0f, 0.0f, 1.0f); // faces back
 	glVertex3f(2.0f, 0.7f, 8.7f);
 	glVertex3f(-2.0f, 0.7f, 8.7f);
 	glVertex3f(-2.0f, -0.7f, 8.7f);
 	glVertex3f(2.0f, -0.7f, 8.7f);
 
 	// rear glass right border
-	glColor3f(0.2f, 0.2f, 0.2f);
-	glVertex3f(2.0f, 2.3f, 8.7f);
-	glVertex3f(1.8f, 2.3f, 8.7f);
+	glColor3f(0.03f, 0.03f, 0.03f);
+	glNormal3f(0.0f, 0.0f, 1.0f); // faces back
+	glVertex3f(2.0f, 1.8f, 8.7f);
+	glVertex3f(1.8f, 1.8f, 8.7f);
 	glVertex3f(1.8f, 0.7f, 8.7f);
 	glVertex3f(2.0f, 0.7f, 8.7f);
 
+	// back window back side right broder
+	glColor3f(0.12f, 0.12f, 0.12f);
+	glNormal3f(1.0f, 0.0f, 0.0f); // faces right
+	glVertex3f(2.0f, 1.8f, 8.7f);
+	glVertex3f(2.0f, 1.8f, 8.0f);
+	glVertex3f(2.0f, 0.5f, 8.0f);
+	glVertex3f(2.0f, 0.5f, 8.7f);
+
+	// back window back side left broder
+	glColor3f(0.12f, 0.12f, 0.12f);
+	glNormal3f(-1.0f, 0.0f, 0.0f); // faces left
+	glVertex3f(-2.0f, 1.8f, 8.7f);
+	glVertex3f(-2.0f, 1.8f, 8.0f);
+	glVertex3f(-2.0f, 0.5f, 8.0f);
+	glVertex3f(-2.0f, 0.5f, 8.7f);
+
+	// B Piller left side
+	glColor3f(0.03f, 0.03f, 0.03f);
+	glNormal3f(-1.0f, 0.0f, 0.0f); // faces left
+	glVertex3f(-2.0f, 1.8f, 5.9f);
+	glVertex3f(-2.0f, 1.8f, 5.3f);
+	glVertex3f(-2.0f, 0.7f, 5.3f);
+	glVertex3f(-2.0f, 0.7f, 5.9f);
+
+	// B Piller right side
+	glColor3f(0.03f, 0.03f, 0.03f);
+	glNormal3f(1.0f, 0.0f, 0.0f); // faces right
+	glVertex3f(2.0f, 1.8f, 5.9f);
+	glVertex3f(2.0f, 1.8f, 5.3f);
+	glVertex3f(2.0f, 0.7f, 5.3f);
+	glVertex3f(2.0f, 0.7f, 5.9f);
+
 	// rear glass left border
-	glColor3f(0.2f, 0.2f, 0.2f);
-	glVertex3f(-2.0f, 2.3f, 8.7f);
-	glVertex3f(-1.8f, 2.3f, 8.7f);
+	glColor3f(0.03f, 0.03f, 0.03f);
+	glNormal3f(0.0f, 0.0f, 1.0f); // faces back
+	glVertex3f(-2.0f, 1.8f, 8.7f);
+	glVertex3f(-1.8f, 1.8f, 8.7f);
 	glVertex3f(-1.8f, 0.7f, 8.7f);
 	glVertex3f(-2.0f, 0.7f, 8.7f);
 
-	// REAR GLASS OF THE CAR
-	glColor4f(0.1, 0.1, 0.1, 0.3);
-	glVertex3f(1.8f, 2.1f, 8.7f);
-	glVertex3f(-1.8f, 2.1f, 8.7f);
-	glVertex3f(-1.8f, 0.7f, 8.7f);
-	glVertex3f(1.8f, 0.7f, 8.7f);
-
 	// Front Windshield border
-	glColor3f(0.0f, 1.0f, 0.0f);
-	// glVertex3f(2.0f, 2.5f, 3.5f);
-	// glVertex3f(-2.0f, 2.5f, 3.5f);
+	glColor3f(0.03f, 0.03f, 0.03f);
+	glNormal3f(0.0f, 0.555f, -0.832f); // windshield plane, faces up / forward (all 4 borders)
+	// glVertex3f(2.0f, 2.0f, 3.5f);
+	// glVertex3f(-2.0f, 2.0f, 3.5f);
 	// glVertex3f(2.0f, 0.5f, 2.5f);
 	// glVertex3f(-2.0f, 0.5f, 2.5f);
 
 	// right side Windshield border
-	glVertex3f(1.8f, 2.5f, 3.5f);
-	glVertex3f(2.0f, 2.5f, 3.5f);
+	glVertex3f(1.8f, 2.0f, 3.5f);
+	glVertex3f(2.0f, 2.0f, 3.5f);
 	glVertex3f(2.0f, 0.5f, 2.5f);
 	glVertex3f(1.8f, 0.5f, 2.5f);
 
 	// left side windshield border
-	glVertex3f(-2.0f, 2.5f, 3.5f);
-	glVertex3f(-1.8f, 2.5f, 3.5f);
+	glVertex3f(-2.0f, 2.0f, 3.5f);
+	glVertex3f(-1.8f, 2.0f, 3.5f);
 	glVertex3f(-1.8f, 0.5f, 2.5f);
 	glVertex3f(-2.0f, 0.5f, 2.5f);
 
 	// top windshield border
-	glVertex3f(-2.0f, 2.5f, 3.5f);
-	glVertex3f(2.0f, 2.5f, 3.5f);
-	glVertex3f(2.0f, 2.3f, 3.4f);
-	glVertex3f(-2.0f, 2.3f, 3.4f);
+	glVertex3f(-2.0f, 2.0f, 3.5f);
+	glVertex3f(2.0f, 2.0f, 3.5f);
+	glVertex3f(2.0f, 1.8f, 3.4f);
+	glVertex3f(-2.0f, 1.8f, 3.4f);
 
 	// bottom windshield border
 	glVertex3f(-2.0f, 0.7f, 2.6f);
@@ -886,18 +967,144 @@ void renderFullCar()
 	glVertex3f(2.0f, 0.5f, 2.5f);
 	glVertex3f(-2.0f, 0.5f, 2.5f);
 
+	glEnd();
+
+	glBegin(GL_POLYGON);
+
+	// BONET SIDE PARTS
+	// bonet right side part
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(1.0f, 0.0f, 0.0f); // right side faces right
+	glVertex3f(2.0f, 0.5f, 8.7f);
+	glVertex3f(2.0f, 0.5f, 0.0f);
+	glVertex3f(2.0f, 0.3f, -0.2f);
+	glVertex3f(2.0f, -0.7f, -0.5f);
+	glVertex3f(2.0f, -1.0f, 0.0f);
+	glVertex3f(2.0f, -1.0f, 0.5f);
+	glVertex3f(2.0f, -1.0f, 8.5f);
+	glVertex3f(2.0f, -0.7f, 8.7f);
+
+	glEnd();
+
+	// side window right side bottom border
+	glBegin(GL_QUADS);
+	glColor3f(0.03f, 0.03f, 0.03f);
+	glNormal3f(1.0f, 0.0f, 0.0f); // faces right
+	glVertex3f(2.0f, 0.5f, 8.0f);
+	glVertex3f(2.0f, 0.7f, 8.0f);
+	glVertex3f(2.0f, 0.7f, 2.6f);
+	glVertex3f(2.0f, 0.5f, 2.5f);
+
+	glEnd();
+
+	// side window left side bottom border
+	glBegin(GL_QUADS);
+	glNormal3f(-1.0f, 0.0f, 0.0f); // faces left
+	glVertex3f(-2.0f, 0.5f, 8.0f);
+	glVertex3f(-2.0f, 0.7f, 8.0f);
+	glVertex3f(-2.0f, 0.7f, 2.6f);
+	glVertex3f(-2.0f, 0.5f, 2.5f);
+
+	// side window front left side border
+	// glColor3f(1.0f, 0.0f, 0.0f);
+	glVertex3f(-2.0f, 1.8f, 3.4f);
+	// glColor3f(0.0f, 1.0f, 0.0f);
+	glVertex3f(-2.0f, 0.7f, 2.6f);
+	// glColor3f(0.0f, 0.0f, 1.0f);
+	glVertex3f(-2.0f, 0.7f, 2.8f);
+	// glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex3f(-2.0f, 1.8f, 3.6f);
+
+	// side window front right side border
+	glNormal3f(1.0f, 0.0f, 0.0f); // faces right
+	glVertex3f(2.0f, 1.8f, 3.4f);
+	glVertex3f(2.0f, 0.7f, 2.6f);
+	glVertex3f(2.0f, 0.7f, 2.8f);
+	glVertex3f(2.0f, 1.8f, 3.6f);
+
+	glEnd();
+
+	glBegin(GL_POLYGON);
+
+	// // bonet left side part
+	glColor3f(0.75f, 0.76f, 0.78f);
+	glNormal3f(-1.0f, 0.0f, 0.0f); // left side faces left
+	glVertex3f(-2.0f, 0.5f, 8.7f);
+	glVertex3f(-2.0f, 0.5f, 0.0f);
+	glVertex3f(-2.0f, 0.3f, -0.2f);
+	glVertex3f(-2.0f, -0.7f, -0.5f);
+	glVertex3f(-2.0f, -1.0f, 0.0f);
+	glVertex3f(-2.0f, -1.0f, 0.5f);
+	glVertex3f(-2.0f, -1.0f, 8.5f);
+	glVertex3f(-2.0f, -0.7f, 8.7f);
+
+	glEnd();
+
+	glBegin(GL_QUADS);
+
 	// actual windshield glass
-	glColor4f(0.1, 0.1, 0.1, 0.3);
-	glVertex3f(1.8f, 2.3f, 3.4f);
-	glVertex3f(-1.8f, 2.3f, 3.4f);
+	glColor4f(0.02f, 0.03f, 0.04f, 0.92f); // heavily tinted privacy glass, inside not visible
+	glNormal3f(0.0f, 0.555f, -0.832f);	   // faces up / forward
+	glVertex3f(1.8f, 1.8f, 3.4f);
+	glVertex3f(-1.8f, 1.8f, 3.4f);
 	glVertex3f(-1.8f, 0.7f, 2.6f);
 	glVertex3f(1.8f, 0.7f, 2.6f);
 
 	glEnd();
+
+	glBegin(GL_QUADS);
+
+	// SIDE WINDOW GLASS
+	glColor4f(0.02f, 0.03f, 0.04f, 0.92f); // heavily tinted privacy glass, inside not visible
+
+	// front right side window glass
+	glNormal3f(1.0f, 0.0f, 0.0f); // faces right
+	glVertex3f(2.0f, 1.8f, 3.6f);
+	glVertex3f(2.0f, 0.7f, 2.8f);
+	glVertex3f(2.0f, 0.7f, 5.3f);
+	glVertex3f(2.0f, 1.8f, 5.3f);
+
+	// rear right side window glass
+	glNormal3f(1.0f, 0.0f, 0.0f); // faces right
+	glVertex3f(2.0f, 1.8f, 5.9f);
+	glVertex3f(2.0f, 1.8f, 8.0f);
+	glVertex3f(2.0f, 0.7f, 8.0f);
+	glVertex3f(2.0f, 0.7f, 5.9f);
+
+	// front left side window glass
+	glNormal3f(-1.0f, 0.0f, 0.0f); // faces left
+	glVertex3f(-2.0f, 1.8f, 3.6f);
+	glVertex3f(-2.0f, 0.7f, 2.8f);
+	glVertex3f(-2.0f, 0.7f, 5.3f);
+	glVertex3f(-2.0f, 1.8f, 5.3f);
+
+	// rear left side window glass
+	glNormal3f(-1.0f, 0.0f, 0.0f); // faces left
+	glVertex3f(-2.0f, 1.8f, 5.9f);
+	glVertex3f(-2.0f, 1.8f, 8.0f);
+	glVertex3f(-2.0f, 0.7f, 8.0f);
+	glVertex3f(-2.0f, 0.7f, 5.9f);
+
+	glEnd();
+
+	glBegin(GL_QUADS);
+
+	// REAR GLASS OF THE CAR
+	glColor4f(0.02f, 0.03f, 0.04f, 0.92f); // heavily tinted privacy glass, inside not visible
+	glNormal3f(0.0f, 0.0f, 1.0f);		   // faces back
+	glVertex3f(1.8f, 1.6f, 8.7f);
+	glVertex3f(-1.8f, 1.6f, 8.7f);
+	glVertex3f(-1.8f, 0.7f, 8.7f);
+	glVertex3f(1.8f, 0.7f, 8.7f);
+
+	glEnd();
 }
 
+// wheel spin angle in degrees, advanced by update() every frame so the
+// four road wheels keep rotating on screen
 void update(void)
 {
+	updateOldCar(); // advance SR_fWheelRotation so the road wheels spin
 }
 
 void uninitialise(void)
