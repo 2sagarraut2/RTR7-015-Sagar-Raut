@@ -3,7 +3,7 @@ del ".\\bin\\*.obj"
 del ".\\bin\\OGL.res"
 
 :: 1. Compile all source files (creates OGL.obj and ImGui .obj files)
-cl.exe /Fo".\\bin\\" /FC /c /EHsc OGL.cpp OldCar.cpp imgui/*.cpp
+cl.exe /Fo".\\bin\\" /FC /c /EHsc OGL.cpp imgui/*.cpp ../ObjectsDrawing/OldCar.cpp
 
 :: 2. Compile resources
 rc.exe /Fo".\\bin\\OGL.res" OGL.rc

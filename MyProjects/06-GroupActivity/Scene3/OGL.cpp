@@ -27,6 +27,8 @@
 #include "imgui/imgui_impl_win32.h"
 #include "imgui/imgui_impl_opengl3.h"
 
+#include "../ObjectsDrawing/OldCar.h"
+
 // macros
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
@@ -741,14 +743,6 @@ void render(void)
 	glPopMatrix();
 	// BRIDGE
 
-	// CAR
-	glPushMatrix();
-	glTranslatef(0.0f, 0.8f, moveCarAhead);
-	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
-	renderCar();
-	glPopMatrix();
-	// CAR
-
 	// // KilometerMark
 	// kilometerMark();
 	// // KilometerMark
@@ -759,6 +753,14 @@ void render(void)
 	renderDirectionBoard();
 	glPopMatrix();
 	// directionboard
+
+	// CAR
+	glPushMatrix();
+	glTranslatef(0.0f, 0.8f, moveCarAhead);
+	glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+	renderOldCar();
+	glPopMatrix();
+	// CAR
 
 	// Until this command excution all are the just insruction set or just command to excuate
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); // Acutall draw the command which is read by IMGUI:Render
@@ -1557,63 +1559,6 @@ void renderActualDirectionBoard()
 	glPopMatrix();
 }
 
-void drawCylinder(float baseRadius, float topRadius, float height, int slices, bool caps)
-{
-	if (height <= 0.0f)
-		return;
-	if (slices < 3)
-		slices = 3;
-
-	const float halfH = height * 0.5f;
-	const float slope = (baseRadius - topRadius) / height;
-	const float nLen = sqrtf(1.0f + slope * slope);
-
-	// SIDE
-	glBegin(GL_QUAD_STRIP);
-	for (int i = 0; i <= slices; i++)
-	{
-		float a = 2.0f * CYL_PI * (float)i / (float)slices;
-		float c = cosf(a);
-		float s = sinf(a);
-
-		glNormal3f(c / nLen, slope / nLen, s / nLen);
-		glVertex3f(baseRadius * c, -halfH, baseRadius * s);
-		glVertex3f(topRadius * c, halfH, topRadius * s);
-	}
-	glEnd();
-
-	if (!caps)
-		return;
-
-	// TOP CAP
-	if (topRadius > 0.0f)
-	{
-		glBegin(GL_TRIANGLE_FAN);
-		glNormal3f(0.0f, 1.0f, 0.0f);
-		glVertex3f(0.0f, halfH, 0.0f);
-		for (int i = 0; i <= slices; i++)
-		{
-			float a = -2.0f * CYL_PI * (float)i / (float)slices;
-			glVertex3f(topRadius * cosf(a), halfH, topRadius * sinf(a));
-		}
-		glEnd();
-	}
-
-	// BOTTOM CAP
-	if (baseRadius > 0.0f)
-	{
-		glBegin(GL_TRIANGLE_FAN);
-		glNormal3f(0.0f, -1.0f, 0.0f);
-		glVertex3f(0.0f, -halfH, 0.0f);
-		for (int i = 0; i <= slices; i++)
-		{
-			float a = 2.0f * CYL_PI * (float)i / (float)slices;
-			glVertex3f(baseRadius * cosf(a), -halfH, baseRadius * sinf(a));
-		}
-		glEnd();
-	}
-}
-
 void update(void)
 {
 	moveCarAhead = moveCarAhead - 0.002f;
@@ -1622,6 +1567,8 @@ void update(void)
 	{
 		moveCarAhead = 20.0f;
 	}
+
+	updateOldCar();
 }
 
 void uninitialise(void)
