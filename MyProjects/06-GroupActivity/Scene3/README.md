@@ -4,6 +4,7 @@ mouse --
 table --
 chair --
 phone --
+phone vibrate and turning on
 character 1
 character 2
 car --
