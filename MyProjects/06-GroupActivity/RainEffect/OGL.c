@@ -416,6 +416,8 @@ int initialise(void)
 	// red green blue alpha
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // here we selected color to clear screen color
 
+	// glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 	initAllParticles();
 
 	// warmup resize
@@ -476,11 +478,11 @@ void render(void)
 	glEnable(GL_LINE_SMOOTH);
 	glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
 
+	glBegin(GL_LINES);
+
 	for (int i = 0; i < MAX_PARTICLES; i++)
 	{
 		glLineWidth(particles[i].size);
-
-		glBegin(GL_LINES);
 
 		// Tail of drop
 		glColor4f(particles[i].r, particles[i].g, particles[i].b, particles[i].a);
@@ -491,9 +493,9 @@ void render(void)
 		// Head of drop
 		glColor4f(particles[i].r, particles[i].g, particles[i].b, particles[i].a);
 		glVertex3f(particles[i].x, particles[i].y, particles[i].z);
-
-		glEnd();
 	}
+
+	glEnd();
 
 	glDepthMask(GL_TRUE);
 	glDisable(GL_LINE_SMOOTH);
