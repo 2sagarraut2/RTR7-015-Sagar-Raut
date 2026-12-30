@@ -693,7 +693,7 @@ void render(void)
 	// function declarations
 	void renderRiver();
 	void renderBridge();
-	// void renderCar();
+	void renderBackdrop();
 	void kilometerMark();
 	void renderDirectionBoard();
 
@@ -730,6 +730,12 @@ void render(void)
 	gluLookAt(positionX, positionY, positionZ, // position
 			  eyeX, eyeY, eyeZ,				   // eye
 			  upX, upY, upZ);				   // up vector
+
+	// backdrop
+	glPushMatrix();
+	renderBackdrop();
+	glPopMatrix();
+	// backdrop
 
 	// RIVER
 	glPushMatrix();
@@ -1198,6 +1204,53 @@ void renderActualDirectionBoard()
 	glEnd();
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glPopMatrix();
+}
+
+void renderBackdrop()
+{
+	// Save state
+	GLboolean depthWasOn = glIsEnabled(GL_DEPTH_TEST);
+	GLboolean lightingWasOn = glIsEnabled(GL_LIGHTING);
+	GLboolean cullWasOn = glIsEnabled(GL_CULL_FACE);
+
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_CULL_FACE);
+
+	// Switch to a 2D projection that covers the whole screen
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	glOrtho(0.0, 1.0, 0.0, 1.0, -1.0, 1.0);
+
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	glBegin(GL_QUADS);
+
+	glColor3f(0.40f, 0.55f, 0.90f);
+	glVertex2f(0.0f, 0.0f);
+	glVertex2f(1.0f, 0.0f);
+
+	glVertex2f(1.0f, 1.0f);
+	glVertex2f(0.0f, 1.0f);
+
+	glEnd();
+
+	// Restore matrices
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+
+	// Restore state
+	if (depthWasOn)
+		glEnable(GL_DEPTH_TEST);
+	if (lightingWasOn)
+		glEnable(GL_LIGHTING);
+	if (cullWasOn)
+		glEnable(GL_CULL_FACE);
 }
 
 void update(void)
