@@ -68,6 +68,10 @@ GLfloat upX = 0.0f;
 GLfloat upY = 1.0f;
 GLfloat upZ = 0.0f;
 
+BOOL isMessageReceived = 0;
+DWORD msgVibeUntil = 0;
+DWORD msgLightUntil = 0;
+
 // Entery point function
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
 {
@@ -405,6 +409,16 @@ LRESULT CALLBACK WndProc(HWND SR_hwnd, UINT SR_iMsg, WPARAM wParam, LPARAM lPara
 			if (upZ < -1.0f)
 				upZ = -1.0f;
 			break;
+
+		case 'M':
+		case 'm':
+		{
+			DWORD now = GetTickCount();
+			isMessageReceived = TRUE;
+			msgVibeUntil = now + 420;
+			msgLightUntil = now + 10000;
+			break;
+		}
 		}
 		break;
 	case WM_CLOSE:
@@ -701,16 +715,25 @@ void resize(int width, int height)
 													 // this internally calls frustum
 }
 
+GLfloat buzzPulse(GLfloat e, GLfloat from, GLfloat to)
+{
+	if (e < from || e > to)
+		return 0.0f;
+	return sinf(3.14159265f * (e - from) / (to - from));
+}
+
 void render(void)
 {
 	// function declarations
 	void renderFloorAndWalls();
+	void renderHouseDecor();
 	void renderBed();
 	void renderSideTable();
 	void renderCharacter();
 	void drawMonitor();
 	void drawPhone();
 	void drawChair();
+	GLfloat buzzPulse(GLfloat, GLfloat, GLfloat);
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
@@ -750,6 +773,11 @@ void render(void)
 	renderFloorAndWalls();
 	glPopMatrix();
 
+	// house decoration
+	glPushMatrix();
+	renderHouseDecor();
+	glPopMatrix();
+
 	// renderBed();
 
 	glPushMatrix();
@@ -762,6 +790,25 @@ void render(void)
 	glPopMatrix();
 
 	glPushMatrix();
+
+	LONG msLeft = (LONG)(msgVibeUntil - GetTickCount());
+	if (msLeft > 0)
+	{
+		GLfloat t = (GLfloat)GetTickCount() * 0.001f;
+		GLfloat el = 420.0f - (GLfloat)msLeft; // ms since the buzz started
+
+		GLfloat env = buzzPulse(el, 0.0f, 150.0f) + buzzPulse(el, 270.0f, 420.0f);
+
+		GLfloat motor = sinf(t * 75.0f) + 0.5f * sinf(t * 160.0f);
+		GLfloat shakeYaw = 0.30f * motor * env;
+		GLfloat shakeRoll = 0.15f * sinf(t * 110.0f + 1.7f) * env;
+
+		// rotate around the phone itself (pivot = phone's own spot)
+		glTranslatef(2.90f, 2.0f, 1.15f);
+		glRotatef(shakeYaw, 0.0f, 1.0f, 0.0f);
+		glRotatef(shakeRoll, 0.0f, 0.0f, 1.0f);
+		glTranslatef(-2.90f, -2.0f, -1.15f);
+	}
 	drawPhone();
 	glPopMatrix();
 
@@ -1022,9 +1069,7 @@ void renderSideTable()
 	glEnd();
 }
 
-void drawBox(GLfloat x1, GLfloat y1, GLfloat z1,
-			 GLfloat x2, GLfloat y2, GLfloat z2,
-			 GLfloat r, GLfloat g, GLfloat b)
+void drawBox(GLfloat x1, GLfloat y1, GLfloat z1, GLfloat x2, GLfloat y2, GLfloat z2, GLfloat r, GLfloat g, GLfloat b)
 {
 	glBegin(GL_QUADS);
 
@@ -1098,21 +1143,21 @@ void renderFloorAndWalls()
 	drawBox(-2.3f, 4.0f, -1.0f, 4.3f, 4.15f, -0.3f, 0.85f, 0.85f, 0.85f);
 
 	//  WINDOW FRAME
-	GLfloat fr = 0.35f, fg = 0.2f, fb = 0.1f;
+	GLfloat fr = 0.92f, fg = 0.93f, fb = 0.94f; // modern white aluminium
 	GLfloat zBack = -0.85f, zFront = -0.65f;
 
-	// left bar
+	// outer frame: left / right / bottom / top bar
 	drawBox(-2.0f, 4.15f, zBack, -1.8f, 8.0f, zFront, fr, fg, fb);
-	// right bar
 	drawBox(3.8f, 4.15f, zBack, 4.0f, 8.0f, zFront, fr, fg, fb);
-	// bottom bar
 	drawBox(-2.0f, 4.15f, zBack, 4.0f, 4.35f, zFront, fr, fg, fb);
-	// top bar
 	drawBox(-2.0f, 7.8f, zBack, 4.0f, 8.0f, zFront, fr, fg, fb);
-	// centre vertical bar
-	drawBox(0.9f, 4.15f, zBack, 1.1f, 8.0f, zFront, fr, fg, fb);
-	// centre horizontal bar
-	drawBox(-2.0f, 5.9f, zBack, 4.0f, 6.1f, zFront, fr, fg, fb);
+
+	// rails
+	drawBox(0.85f, 4.35f, -0.85f, 1.0f, 7.8f, -0.78f, fr, fg, fb); // back rail
+	drawBox(1.0f, 4.35f, -0.72f, 1.15f, 7.8f, -0.65f, fr, fg, fb); // front rail
+
+	// handle
+	drawBox(1.15f, 5.6f, -0.66f, 1.23f, 6.2f, -0.56f, 0.25f, 0.25f, 0.28f);
 
 	// FLOOR
 	glBegin(GL_QUADS);
@@ -1128,20 +1173,76 @@ void renderFloorAndWalls()
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glDepthMask(GL_FALSE); // do not write depth for transparent glass
+	glDepthMask(GL_FALSE);
 
 	glBegin(GL_QUADS);
-	glColor4f(0.0f, 0.0f, 0.0f, 0.3f); // window glass color
-	glVertex3f(-1.8f, 4.35f, -0.75f);
-	glVertex3f(3.8f, 4.35f, -0.75f);
-	glVertex3f(3.8f, 7.8f, -0.75f);
-	glVertex3f(-1.8f, 7.8f, -0.75f);
+
+	// BACK PANE
+	glColor4f(0.55f, 0.70f, 0.80f, 0.30f);
+	glVertex3f(-1.8f, 4.35f, -0.82f);
+	glVertex3f(1.0f, 4.35f, -0.82f);
+	glVertex3f(1.0f, 7.8f, -0.82f);
+	glVertex3f(-1.8f, 7.8f, -0.82f);
+
+	// FRONT PANE
+	glColor4f(0.55f, 0.70f, 0.80f, 0.35f);
+	glVertex3f(0.85f, 4.35f, -0.70f);
+	glVertex3f(3.8f, 4.35f, -0.70f);
+	glVertex3f(3.8f, 7.8f, -0.70f);
+	glVertex3f(0.85f, 7.8f, -0.70f);
+
 	glEnd();
 
 	glDepthMask(GL_TRUE);
 	glDisable(GL_BLEND);
 
 	glPopAttrib();
+}
+
+void renderHouseDecor()
+{
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	// RUG
+	glBegin(GL_QUADS);
+	glColor3f(0.45f, 0.30f, 0.25f); // warm brown rug under the table area
+	glVertex3f(-6.0f, -0.99f, -2.0f);
+	glVertex3f(8.0f, -0.99f, -2.0f);
+	glVertex3f(8.0f, -0.99f, 6.0f);
+	glVertex3f(-6.0f, -0.99f, 6.0f);
+	glEnd();
+
+	//  CURTAIN ROD + CURTAINS beside the window
+	drawBox(-3.0f, 8.25f, -0.45f, 5.0f, 8.40f, -0.35f, 0.35f, 0.35f, 0.38f);
+	drawBox(-3.1f, -1.0f, -0.55f, -2.1f, 8.30f, -0.15f, 0.55f, 0.22f, 0.22f);
+	drawBox(4.1f, -1.0f, -0.55f, 5.1f, 8.30f, -0.15f, 0.55f, 0.22f, 0.22f);
+
+	//	PICTURE FRAMES on the wall
+	drawBox(5.4f, 5.5f, -0.45f, 8.4f, 8.3f, -0.35f, 0.35f, 0.15f, 0.15f);
+	drawBox(5.7f, 5.8f, -0.34f, 8.1f, 8.0f, -0.30f, 9.05f, 0.70f, 0.45f);
+	// left side picture -- Move this frame to left
+	drawBox(-6.5f, 5.5f, -0.45f, -3.5f, 8.3f, -0.35f, 2.55f, 0.15f, 0.15f);
+	drawBox(-6.2f, 5.8f, -0.34f, -3.8f, 8.0f, -0.30f, 2.85f, 0.72f, 0.85f);
+
+	//	BOOKSHELF against the back wall
+	drawBox(9.0f, -1.0f, -0.5f, 9.3f, 5.0f, 1.5f, 0.30f, 0.20f, 0.13f);	  // left side
+	drawBox(12.7f, -1.0f, -0.5f, 13.0f, 5.0f, 1.5f, 0.30f, 0.20f, 0.13f); // right side
+	drawBox(9.0f, -1.0f, -0.5f, 13.0f, -0.8f, 1.5f, 0.30f, 0.20f, 0.13f); // bottom
+	drawBox(9.0f, 4.8f, -0.5f, 13.0f, 5.0f, 1.5f, 0.30f, 0.20f, 0.13f);	  // top
+	drawBox(9.3f, 1.9f, -0.4f, 12.7f, 2.1f, 1.4f, 0.35f, 0.24f, 0.16f);	  // middle shelf
+
+	// books
+	drawBox(9.5f, 2.1f, 0.2f, 9.9f, 3.6f, 1.0f, 0.75f, 0.20f, 0.20f);	 // red book
+	drawBox(10.0f, 2.1f, 0.2f, 10.3f, 3.4f, 1.0f, 0.20f, 0.45f, 0.75f);	 // blue book
+	drawBox(10.4f, 2.1f, 0.2f, 10.9f, 3.7f, 1.0f, 0.25f, 0.60f, 0.30f);	 // green book
+	drawBox(9.6f, -0.8f, 0.2f, 10.1f, 0.8f, 1.0f, 0.80f, 0.65f, 0.20f);	 // yellow book
+	drawBox(10.2f, -0.8f, 0.2f, 10.5f, 0.6f, 1.0f, 0.55f, 0.30f, 0.65f); // purple book
+
+	// FLOOR LAMP on the left of the table
+	//  base + thin pole + a light warm shade on top
+	drawBox(-5.4f, -1.0f, 1.7f, -4.6f, -0.9f, 2.5f, 0.20f, 0.20f, 0.22f);  // base
+	drawBox(-5.05f, -0.9f, 1.9f, -4.95f, 3.5f, 2.1f, 0.25f, 0.25f, 0.28f); // pole
+	drawBox(-5.6f, 3.5f, 1.3f, -4.4f, 4.5f, 2.7f, 0.95f, 0.88f, 0.70f);	   // lamp shade
 }
 
 void drawMonitor()
@@ -1265,7 +1366,15 @@ void drawPhone()
 
 	// screen texture
 	glBindTexture(GL_TEXTURE_2D, phoneTexture);
-	glColor3f(1.0f, 1.0f, 1.0f);
+	if (isMessageReceived)
+	{
+		glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+	}
+	else
+	{
+		glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
+	}
+
 	glTranslatef(0.0f, 0.0f, 0.004f);
 	drawRoundedRect(0.60f, 1.30f, 0.08f, 10);
 
@@ -1477,6 +1586,9 @@ void renderChairLegs()
 
 void update(void)
 {
+
+	if (isMessageReceived && (LONG)(msgLightUntil - GetTickCount()) <= 0)
+		isMessageReceived = FALSE;
 }
 
 void uninitialise(void)
