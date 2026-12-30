@@ -1,14 +1,15 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#include<stdio.h> // For file I/O
-#include<stdlib.h> // for exit()
-#include<math.h>
+#include <stdio.h>  // For file I/O
+#include <stdlib.h> // for exit(0)
+#include <math.h>
 
-#include<gl\GL.h> // SDK mazya include chya path madhe gl chya aat GL.h ahe
-#include<gl\GLU.h>
+#include <gl\GL.h>  // inside include path gl directory inside which GL.h file
+#include <gl\GLU.h> // Graphic library utility functions header file
 
-FILE *gpFile = NULL;
-FILE *gpSplineData = NULL;
+// global file pointers
+FILE *SR_gpFile = NULL;	   // global pointer to log file
+FILE *SR_gpSplineData = NULL; // global pointer to spline data file
 
 #endif

@@ -1,4 +1,4 @@
 // locally created and used hence in double quotes
 #include "Window.h"
 
-MYICON ICON PshIcon.ico
+MY_ICON ICON myname.ico

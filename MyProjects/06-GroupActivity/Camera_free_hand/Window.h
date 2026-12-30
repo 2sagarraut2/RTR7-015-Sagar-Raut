@@ -2,29 +2,29 @@
 #ifndef WINDOW_H
 #define WINDOW_H
 
-#include<windows.h> // Hi header file windows chi ahe
+#include <windows.h> // windows header file
 
 // MACROS
-// 4X3
-#define MYICON 131
-#define PSH_WIN_WIDTH 800
-#define PSH_WIN_HEIGHT 600
+#define MY_ICON 131
+#define WIN_WIDTH 800
+#define WIN_HEIGHT 600
 
-// Link with OpenGL import library
+// link with openGL import library
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "GLU32.lib")
 
-HWND psh_ghwnd = NULL;
-HDC ghdc = NULL;
-HGLRC ghrc = NULL; // graphics library chya render context cha handle
-BOOL bFullscreen = FALSE;
-DWORD dwStyle;
-WINDOWPLACEMENT wpPrev;
+// global variable declarations
+HWND SR_ghwnd = NULL;
+HDC SR_ghdc = NULL;	   // graphic card specialist device context handle
+HGLRC SR_ghrc = NULL;  // rendering context of opengl graphic library rendering context
+BOOL SR_bFullscreen = FALSE;
+DWORD SR_dwStyle;
+WINDOWPLACEMENT SR_wpPrev;
 
-BOOL bActiveWindow = FALSE;
-BOOL bEscapeKeyIsPressed = FALSE;
+BOOL SR_bActiveWindow = FALSE;		 // to check whether window is active or in focus
+BOOL SR_bEscapeKeyIsPressed = FALSE; // check if escape key is pressed
 
-// Global Function Declarations
+// global function declarations
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 
 #endif

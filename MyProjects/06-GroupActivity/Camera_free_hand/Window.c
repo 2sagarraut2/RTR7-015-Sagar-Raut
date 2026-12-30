@@ -1,541 +1,604 @@
-// Header Files
-
-// OpenGL
+// header files
 #include "Window.h"
 #include "Common.h"
 #include "Utility\Camera.h"
 
-GLfloat pshAngleCube = 0.0f;
+// global variable declarations
+GLfloat angleCube = 0.0f; // rotation angle of the cube in degrees
 
-// Mouse control
-BOOL gbMouseControl = TRUE;
+// mouse control: TRUE = normal cursor, FALSE = mouse steers the camera
+BOOL SR_bMouseControl = TRUE;
 
-Camera cam;
+Camera SR_cam; // free hand camera (Utility/Camera.h)
 
-// Entry Point Function
-// HINSTANCE -> HANDLE
+// Entery point function
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
 {
-    // Function declarations
-    int initialize(void); // je pn render karaych ahe tyach rendering ethe honar ahe
-    void render(void); // draw / display / render, 
-    void update(void); // 
-    void unInitialize(void);
+    // function declarations
+    int initialise(void); // to initialise things required for rendering
+    void render(void);    // here starts rendering
+    void update(void);    // continues rendering
+    void uninitialise(void);
 
-    // Variable Declarations
-    // Create logfile
-    gpFile = fopen("Log.txt", "w");
+    // variable declarations
+    WNDCLASSEX SR_wndclass;
+    HWND SR_hwnd = NULL;
+    MSG SR_msg;
+    TCHAR SR_lpszAppName[] = TEXT("RTR7_SSR"); // TEXT -> MACRO
+    BOOL SR_bDone = FALSE;                     // to use in gameloop
 
-    if (gpFile == NULL)
+    // code
+    // create log file
+    SR_gpFile = fopen("Log.txt", "w"); // file open -> if does not exists then create | w - write & clean it
+    if (SR_gpFile == NULL)
     {
-        MessageBox(NULL, TEXT("Log file creation failed"), TEXT("ERROR"), MB_OK);
+        MessageBox(NULL, TEXT("Log file creation failed"), TEXT("Error"), MB_OK);
         exit(0);
     }
     else
     {
-        fprintf(gpFile, "PSH: Program started successfully !!!\n");
+        fprintf(SR_gpFile, "SSR: Program successfully started.\n\n");
     }
 
-    // Variable Declarations
-    
-    gpSplineData = fopen("gpSplineData.txt", "w");
-
-    if (gpSplineData == NULL)
+    // create spline data file (camera positions get recorded in it on SPACE)
+    SR_gpSplineData = fopen("gpSplineData.txt", "w");
+    if (SR_gpSplineData == NULL)
     {
-        MessageBox(NULL, TEXT(" gpSplineData Log file creation failed"), TEXT("ERROR"), MB_OK);
+        MessageBox(NULL, TEXT("Spline data file creation failed"), TEXT("Error"), MB_OK);
         exit(0);
     }
     else
     {
-        fprintf(gpSplineData, "PSH: Program started successfully !!!\n");
+        fprintf(SR_gpSplineData, "SSR: Program successfully started.\n\n");
     }
 
-    WNDCLASSEX wndclass;
-    HWND hwnd = NULL;
-    MSG msg;
-    TCHAR szAppName[] = TEXT("RTR7_PSH");
+    // WNDCLASSEX structure initialisation
+    SR_wndclass.cbSize = sizeof(WNDCLASSEX);
+    SR_wndclass.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC; // Class Style, CS_OWNDC - fixed non discardable/purgeable device context
+    SR_wndclass.cbClsExtra = 0;
+    SR_wndclass.cbWndExtra = 0;
+    SR_wndclass.lpfnWndProc = WndProc; // long pointer function
+    SR_wndclass.hInstance = hInstance;
+    SR_wndclass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);   // handle background
+    SR_wndclass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(MY_ICON)); // IDI_APPLICATION MACRO - Identifier Icon application
+    // MAKEINTRESOURCE - make my resource integer equivalent
 
-    // game loop
-    // Variable declaration
-    BOOL bDone = FALSE;
+    SR_wndclass.hCursor = LoadCursor(NULL, IDC_ARROW); // IDC_ARROW - Identifier cursor
+    SR_wndclass.lpszClassName = SR_lpszAppName;
+    SR_wndclass.lpszMenuName = NULL;
+    SR_wndclass.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(MY_ICON));
 
-    // Code
-    // 1: WNDCLASSEX Structure Initialization
-    wndclass.cbSize = sizeof(WNDCLASSEX); // Added newly cb-count of bytes (byte size)
-    wndclass.style = CS_HREDRAW|CS_VREDRAW|CS_OWNDC; // CS -> class style CS_HREDRAW= hexadecimal(2) and CS_VREDRAW =  hexadecimal(1)
-    wndclass.cbClsExtra = 0;
-    wndclass.cbWndExtra = 0;
-    wndclass.lpfnWndProc = WndProc;
-    wndclass.hInstance = hInstance;
-    wndclass.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
-    wndclass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(MYICON));
-    wndclass.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wndclass.lpszClassName = szAppName;
-    wndclass.lpszMenuName = NULL;
-    wndclass.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(MYICON)); // Added newly
-
-    // 2: Register Above WNDCLASS
-    RegisterClassEx(&wndclass); // return value = atom (such a string which is immutable )
+    // Register above WNDCLASS structure
+    RegisterClassEx(&SR_wndclass); // return value is atom - immutable string goes into master table
 
     // Centering
-    // Farashi chi width
-    int pshScreenWidth = GetSystemMetrics(SM_CXSCREEN); // SM_CXSCREEN:=> MACRO Screen chi width de , c is count
-    // Farashi chi height
-    int pshScreenHeight = GetSystemMetrics(SM_CYSCREEN); // SM_CYSCREEN:=> MACRO Screen chi height de
+    int SR_screenWidth = GetSystemMetrics(SM_CXSCREEN);  // x of screen - SM - SystemMetrics CX - count of x
+    int SR_screenHeight = GetSystemMetrics(SM_CYSCREEN); // y of screen - CY - count of y
 
+    // create the window
+    // CreateWindowEX is also there to use when we want give extra styles
+    SR_hwnd = CreateWindowEx(WS_EX_APPWINDOW, // Extended window style -> App window -> having top most order of z
+                             SR_lpszAppName,
+                             TEXT("RTR7-015-Sagar-Raut:") TEXT(__FILE__),
+                             WS_OVERLAPPEDWINDOW   // top window
+                                 | WS_CLIPCHILDREN // cut all children window
+                                 | WS_CLIPSIBLINGS // cut all siblings
+                                 | WS_VISIBLE,
+                             SR_screenWidth / 2 - WIN_WIDTH / 2,   // x
+                             SR_screenHeight / 2 - WIN_HEIGHT / 2, // y
+                             WIN_WIDTH,                            // width
+                             WIN_HEIGHT,                           // height
+                             NULL,                                 // parent process
+                             NULL,                                 // menu name
+                             hInstance,                            // compulsory
+                             NULL);                                // creation parameter long ptr void *
 
-    // 3: Create the Window
-    hwnd = CreateWindowEx(
-        WS_EX_APPWINDOW,
-        szAppName,
-        TEXT("PRANALI HIRVE: RTR7-131-PranaliSudamHirve/RTR-7/MyProjects/01-OpenGL/01-FFP/01-Windows/02-OpenGL/07-3DRotation/02-Colored/02-TwoShapes"),
-        WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE,
-        pshScreenWidth/2 - PSH_WIN_WIDTH/2, // x-coordinate, screen 
-        pshScreenHeight/2 - PSH_WIN_HEIGHT/2, // y-coordinate
-        PSH_WIN_WIDTH, // width, rumalachi width
-        PSH_WIN_HEIGHT, // height, rumalachi height
-        NULL,
-        NULL,
-        hInstance,
-        NULL);
+    // set global window handle
+    SR_ghwnd = SR_hwnd;
 
-    
-    // Set global window handle
-    psh_ghwnd = hwnd;
+    int SR_iResult = initialise();
 
-    // Call 
-    int iResult = initialize();
-    if (iResult != 0)
+    if (SR_iResult == -1)
     {
-        fprintf(gpFile, "PSH: WinMain(): initialize():  function failed\n");
-        DestroyWindow(hwnd); // OS send me WM_DESTROY
-        hwnd = NULL;
+        fprintf(SR_gpFile, "SSR: initialise(): failed to get device context\n");
+        DestroyWindow(SR_hwnd);
+        SR_hwnd = NULL;
+    }
+    else if (SR_iResult == -2)
+    {
+        fprintf(SR_gpFile, "SSR: initialise(): failed to get pixel format\n");
+        DestroyWindow(SR_hwnd);
+        SR_hwnd = NULL;
+    }
+    else if (SR_iResult == -3)
+    {
+        fprintf(SR_gpFile, "SSR: initialise(): failed to set pixel format\n");
+        DestroyWindow(SR_hwnd);
+        SR_hwnd = NULL;
+    }
+    else if (SR_iResult == -4)
+    {
+        fprintf(SR_gpFile, "SSR: initialise() failed to get rendering context\n");
+        DestroyWindow(SR_hwnd);
+        SR_hwnd = NULL;
+    }
+    else if (SR_iResult == -5)
+    {
+        fprintf(SR_gpFile, "SSR: initialise() failed to switch current context to rendering context\n");
+        DestroyWindow(SR_hwnd);
+        SR_hwnd = NULL;
+    }
+    else if (SR_iResult != 0)
+    {
+        fprintf(SR_gpFile, "SSR: WinMain(): initialise() failed\n");
+        DestroyWindow(SR_hwnd);
+        SR_hwnd = NULL;
     }
     else
     {
-        fprintf(gpFile, "PSH: WinMain(): initialize():  function Succedded\n");
+        fprintf(SR_gpFile, "SSR: WinMain(): initialise() succeeded\n");
     }
 
-    // Show Window
-    ShowWindow(hwnd, iCmdShow);
+    // show window
+    ShowWindow(SR_hwnd, iCmdShow);
 
-    // Update the window to paint its backgound
-    UpdateWindow(hwnd);
+    // update the window to paint its background
+    UpdateWindow(SR_hwnd);
 
-    SetForegroundWindow(hwnd); // window front la aanto
+    SetForegroundWindow(SR_hwnd); // brings window to foreground
+    SetFocus(SR_hwnd);            // set focus to our window
 
-    SetForegroundWindow(hwnd);
-
-    SetFocus(hwnd);
-
-
-    // Game Loop
-    while(bDone == FALSE)
+    // game loop
+    while (SR_bDone == FALSE)
     {
-        if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE ))
+        // PM_REMOVE - peek message remove
+        if (PeekMessage(&SR_msg, NULL, 0, 0, PM_REMOVE))
         {
-            if (msg.message == WM_QUIT)
+            if (SR_msg.message == WM_QUIT)
             {
-                bDone = TRUE;
+                SR_bDone = TRUE;
             }
             else
             {
-                TranslateMessage(&msg);
-                DispatchMessage(&msg);
+                TranslateMessage(&SR_msg);
+                DispatchMessage(&SR_msg);
             }
         }
         else
         {
-            if (bActiveWindow == TRUE)
+            if (SR_bActiveWindow == TRUE)
             {
-                if (bEscapeKeyIsPressed == TRUE)
+                if (SR_bEscapeKeyIsPressed == TRUE)
                 {
-                    bDone = TRUE;
+                    SR_bDone = TRUE;
                 }
 
-                // Render
+                // render
                 render();
+                // update
                 update();
             }
         }
     }
 
-    // unInitialize
-    unInitialize();
-    
-    return((int)msg.wParam);
+    // uninitialise
+    uninitialise();
+
+    return ((int)SR_msg.wParam);
 }
 
-// Declarator (Function Implementation)
-LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
+LRESULT CALLBACK WndProc(HWND SR_hwnd, UINT SR_iMsg, WPARAM wParam, LPARAM lParam)
 {
-    // Function declarations
-    void resize(int, int); // width , height
-    void unInitialize(void);
+    // local function declarations
+    void resize(int, int); // width and height
+    void toggleFullscreen(void);
+    void uninitialise(void);
+    void resetCamers(Camera * cam);
+    void recordCamersPos(const Camera *cam);
 
-    void ToggleFullscreen(void);
-   
-    // Code
-    switch(iMsg)
+    // code
+    switch (SR_iMsg)
     {
-        case WM_DESTROY:
-            PostQuitMessage(131);
+    case WM_CREATE:
+        memset(&SR_wpPrev, 0, sizeof(WINDOWPLACEMENT));
+        SR_wpPrev.length = sizeof(WINDOWPLACEMENT);
+        break;
+    case WM_SETFOCUS:
+        SR_bActiveWindow = TRUE;
+        break;
+    case WM_KILLFOCUS:
+        SR_bActiveWindow = FALSE;
+        break;
+    case WM_RBUTTONDOWN:
+        // right click toggles the mouse camera (cursor hides, mouse looks around)
+        SR_bMouseControl = !SR_bMouseControl;
+        ShowCursor(SR_bMouseControl);
+        break;
+    case WM_SIZE:
+        resize(LOWORD(lParam), HIWORD(lParam));
+        break;
+    case WM_KEYDOWN:
+        switch (wParam)
+        {
+        case VK_ESCAPE:
+            SR_bEscapeKeyIsPressed = TRUE;
             break;
-        case WM_CREATE:
-            memset(&wpPrev, 0, sizeof(WINDOWPLACEMENT));
-            wpPrev.length = sizeof(WINDOWPLACEMENT);
+        case VK_SPACE:
+            // record current camera position + angles into the spline file
+            recordCamersPos(&SR_cam);
             break;
-        case WM_SETFOCUS:
-            bActiveWindow = TRUE;
-            break;
-        case WM_KILLFOCUS:
-            bActiveWindow = FALSE;
-            break;
-        case WM_RBUTTONDOWN:
-            gbMouseControl = !gbMouseControl;
-            ShowCursor(gbMouseControl);
-            break;
-        case WM_SIZE:
-            resize(LOWORD(lParam), HIWORD(lParam));
-            break;
-        case WM_KEYDOWN:
-            switch(wParam)
-            {
-                case VK_ESCAPE:
-                    bEscapeKeyIsPressed = TRUE;
-                    break;
-                case VK_SPACE:
-                    recordCamersPos(&cam);
-                    break;
-                case VK_UP:
-                    cam.yMove = 1.0f;
-                    break;
-                case VK_DOWN:
-                    cam.yMove = -1.0f;
-                    break;
-                case 'W':
-                case 'w':
-                    cam.zMove = 1.0f;
-                    break;
-                case 'S':
-                case 's':
-                    cam.zMove = -1.0f;
-                    break;
-                case 'A':
-                case 'a':
-                    cam.xMove = -1.0f;
-                    break;
-                case 'D':
-                case 'd':
-                    cam.xMove = 1.0f;
-                    break;
-                case 'R':
-                case 'r':
-                    resetCamers(&cam);
-                    break;
-                default:
-                    break;
-            }
-            break;
-        case WM_KEYUP:
-            switch (wParam)
-            {
-            case VK_UP:
-            case VK_DOWN:
-                /* code */
-                cam.yMove = 0.0f;
-                break;
-            case 'W':
-            case 'w':
-            case 'S':
-            case 's':
-             cam.zMove = 0.0f;
-                break;
-            
-            case 'A':
-            case 'a':
-            case 'D':
-            case 'd':
-             cam.xMove = 0.0f;
-                break;
-            default:
-                break;
-            }
-            break;
-        case WM_CHAR:
-            switch (wParam)
-            {
-                case 'F':
-                case 'f':
-                    if (bFullscreen == FALSE)
-                    {
-                        ToggleFullscreen();
-                        bFullscreen = TRUE;
-                    }
-                    else
-                    {
-                        ToggleFullscreen();
-                        bFullscreen = FALSE;
-                    }
 
-                    // ToggleFullscreen(); <- short code of above
-                    // bFullscreen = !bFullscreen;
-
-                    break;
-                
-                default:
-                    break;
-            }
+        // cases for camera movement
+        case VK_UP:
+            SR_cam.yMove = 1.0f;
             break;
-        // case WM_RBUTTONDOWN:
-        //     bEscapeKeyIsPressed = TRUE;
-        // break;
-        case WM_CLOSE:
-            unInitialize();
+        case VK_DOWN:
+            SR_cam.yMove = -1.0f;
+            break;
+        case 'W':
+        case 'w':
+            SR_cam.zMove = 1.0f;
+            break;
+        case 'S':
+        case 's':
+            SR_cam.zMove = -1.0f;
+            break;
+        case 'A':
+        case 'a':
+            SR_cam.xMove = -1.0f;
+            break;
+        case 'D':
+        case 'd':
+            SR_cam.xMove = 1.0f;
+            break;
+        case 'R':
+        case 'r':
+            // put the camera back to its starting position
+            resetCamers(&SR_cam);
             break;
         default:
-            break; 
+            break;
+        }
+        break;
+    case WM_KEYUP:
+        switch (wParam)
+        {
+        case VK_UP:
+        case VK_DOWN:
+            SR_cam.yMove = 0.0f; // stop moving up/down the moment key is released
+            break;
+        case 'W':
+        case 'w':
+        case 'S':
+        case 's':
+            SR_cam.zMove = 0.0f; // stop moving forward/backward
+            break;
+        case 'A':
+        case 'a':
+        case 'D':
+        case 'd':
+            SR_cam.xMove = 0.0f; // stop moving sideways
+            break;
+        default:
+            break;
+        }
+        break;
+    case WM_CHAR:
+        switch (wParam)
+        {
+        case 'F':
+        case 'f':
+            if (SR_bFullscreen == FALSE)
+            {
+                toggleFullscreen();
+                SR_bFullscreen = TRUE;
+            }
+            else
+            {
+                toggleFullscreen();
+                SR_bFullscreen = FALSE;
+            }
+            break;
+
+        default:
+            break;
+        }
+        break;
+    case WM_CLOSE:
+        uninitialise();
+        break;
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        break;
+    default:
+        break;
     }
-    return(DefWindowProc(hwnd, iMsg, wParam, lParam));
+
+    return (DefWindowProc(SR_hwnd, SR_iMsg, wParam, lParam));
 }
 
-void ToggleFullscreen(void)
+void toggleFullscreen(void)
 {
-    // Variable declaration
-    MONITORINFO mi;
-    // Code
-    //second setp
-    if (bFullscreen == FALSE)
-    {
-        // Get current window style
-        dwStyle = GetWindowLong(psh_ghwnd, GWL_STYLE);
-        if (dwStyle & WS_OVERLAPPEDWINDOW )
-        {
-            memset(&mi, 0, sizeof(MONITORINFO));
-            mi.cbSize = sizeof(MONITORINFO);
-            if (GetWindowPlacement(psh_ghwnd, &wpPrev) && GetMonitorInfo(MonitorFromWindow(psh_ghwnd, MONITORINFOF_PRIMARY), &mi))
-            {
-                SetWindowLong(psh_ghwnd, GWL_STYLE, dwStyle & ~WS_OVERLAPPEDWINDOW);
-                SetWindowPos(psh_ghwnd, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top, (mi.rcMonitor.right - mi.rcMonitor.left), (mi.rcMonitor.bottom - mi.rcMonitor.top), SWP_NOZORDER |
-                SWP_NOZORDER | SWP_FRAMECHANGED);
-                
-            }
+    // variable declarations
+    MONITORINFO SR_mi;
 
+    // code
+    if (SR_bFullscreen == FALSE)
+    {
+        SR_dwStyle = GetWindowLong(SR_ghwnd, GWL_STYLE); // get style of window from long parameter
+
+        if (SR_dwStyle & WS_OVERLAPPEDWINDOW)
+        {
+            memset(&SR_mi, 0, sizeof(MONITORINFO));
+            SR_mi.cbSize = sizeof(MONITORINFO);
+
+            if (GetWindowPlacement(SR_ghwnd, &SR_wpPrev) && GetMonitorInfo(MonitorFromWindow(SR_ghwnd, MONITORINFOF_PRIMARY), &SR_mi))
+            {
+                SetWindowLong(SR_ghwnd, GWL_STYLE, SR_dwStyle & ~WS_OVERLAPPEDWINDOW);
+                SetWindowPos(SR_ghwnd,
+                             HWND_TOP,                                     // set to top
+                             SR_mi.rcMonitor.left,                         // RECT rc left point
+                             SR_mi.rcMonitor.top,                          // top point
+                             SR_mi.rcMonitor.right - SR_mi.rcMonitor.left, // width
+                             SR_mi.rcMonitor.bottom - SR_mi.rcMonitor.top, // height
+                             SWP_NOZORDER |                                // set window position no z order
+                                 SWP_FRAMECHANGED                          // set window position WM_NCCALCSIZE
+
+                );
+            }
         }
-        // ShowCursor(FALSE);
+
+        ShowCursor(FALSE); // to hide cursor
     }
     else
     {
-        SetWindowLong(psh_ghwnd, GWL_STYLE, dwStyle | WS_OVERLAPPEDWINDOW);
-        SetWindowPlacement(psh_ghwnd, &wpPrev);
-        SetWindowPos(psh_ghwnd, HWND_TOP, 0 ,0 ,0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | SWP_NOZORDER | SWP_FRAMECHANGED );
-        // ShowCursor(TRUE);
+        SetWindowLong(SR_ghwnd, GWL_STYLE, SR_dwStyle | WS_OVERLAPPEDWINDOW);
+        SetWindowPlacement(SR_ghwnd, &SR_wpPrev);
+        SetWindowPos(SR_ghwnd, HWND_TOP, 0, 0, 0, 0,
+                     SWP_NOMOVE |            // Use window placement set by WindowPlacement
+                         SWP_NOSIZE |        // Use window size set by WindowPlacement
+                         SWP_NOOWNERZORDER | // dont change order even if tooltip or dialg box changes
+                         SWP_NOZORDER |      // dont change order
+                         SWP_FRAMECHANGED);
+
+        ShowCursor(TRUE);
     }
 }
 
-int initialize(void)
+int initialise(void)
 {
-    // Function declarations
+    // function declarations
     void resize(int, int);
     void printGLInfo(void);
+    void initCamera(Camera * cam, float posX, float posY, float posZ, float pitch, float yaw);
 
-    // Variable declarations
-    PIXELFORMATDESCRIPTOR pfd;
-    int iPixelFormatIndex;
+    // variable declarations
+    PIXELFORMATDESCRIPTOR SR_pfd;
+    int SR_iPixelFormatIndex;
 
-    // Code
-    memset(&pfd, 0, sizeof(PIXELFORMATDESCRIPTOR));
-    pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
-    pfd.nVersion = 1; //Convensional
-    pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-    pfd.iPixelType = PFD_TYPE_RGBA;
-    pfd.cRedBits = 8;
-    pfd.cBlueBits = 8;
-    pfd.cAlphaBits = 8;
-    pfd.cDepthBits = 32; // 2^32 => enable the depth
+    // code
+    memset(&SR_pfd, 0, sizeof(PIXELFORMATDESCRIPTOR));
 
-    ghdc = GetDC(psh_ghwnd);
+    SR_pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
+    SR_pfd.nVersion = 1; // conventional
+    SR_pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
+    // PFD_DRAW_TO_WINDOW want to draw on window
+    // PFD_DOUBLEBUFFER to use double for rendering fast and realistic to avoid lag (un-noticable) between two buffer rendering
+    SR_pfd.iPixelType = PFD_TYPE_RGBA; // reg green blue alpha - transperancy
+    SR_pfd.cRedBits = 8;
+    SR_pfd.cGreenBits = 8;
+    SR_pfd.cBlueBits = 8;
+    SR_pfd.cAlphaBits = 8;
+    SR_pfd.cDepthBits = 24;
 
-    if (ghdc == NULL)
+    // ask for specialist
+    SR_ghdc = GetDC(SR_ghwnd);
+
+    if (SR_ghdc == NULL)
     {
-        return(-1);
+        return -1;
     }
 
-    iPixelFormatIndex = ChoosePixelFormat(ghdc, &pfd);
-    if (iPixelFormatIndex == 0)
+    // index of select pixel format is one based
+    SR_iPixelFormatIndex = ChoosePixelFormat(SR_ghdc, &SR_pfd);
+
+    if (SR_iPixelFormatIndex == 0)
     {
-        return(-2);
+        return -2;
     }
 
-    if (SetPixelFormat(ghdc, iPixelFormatIndex, &pfd) == FALSE)
+    if (SetPixelFormat(SR_ghdc, SR_iPixelFormatIndex, &SR_pfd) == FALSE)
     {
-        return(-3);
+        return -3;
     }
 
-    ghrc = wglCreateContext(ghdc);
-    if (ghrc == NULL)
+    // use wgl to get rendering context of my set index
+    SR_ghrc = wglCreateContext(SR_ghdc);
+
+    if (SR_ghrc == NULL)
     {
-        return(-4);
+        return -4;
     }
 
-    if (wglMakeCurrent(ghdc, ghrc) == FALSE)
+    // make SR_ghrc as current rendering context
+    if (wglMakeCurrent(SR_ghdc, SR_ghrc) == FALSE)
     {
-        return(-5);
+        return -5;
     }
 
-    // print opengl info
+    // printGLInfo
     printGLInfo();
 
-    // Enable Depth
-    glShadeModel(GL_SMOOTH); // color detana smooth thev
-    glClearDepth(1.0f); // Mazya depth buffer madhlya saglya(bit chya) values 1 kr 
-    glEnable(GL_DEPTH_TEST); 
-    glDepthFunc(GL_LEQUAL); //LEQUAL -> less than equal to
-    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+    // enable depth
+    glShadeModel(GL_SMOOTH);               // shading smooth
+    glClearDepth(1.0f);                    // reset all depth values to 1
+    glEnable(GL_DEPTH_TEST);               // depth test
+    glDepthFunc(GL_LEQUAL);                // less than equal
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, // remove all the artifacts like distortion
+           GL_NICEST);                     // do it nicest
 
-    // Choose screen clearing color as blue
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f); // blue
+    // choose screen clearing color as blue
+    // red green blue alpha
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // here we selected color to clear screen color
 
-    initCamera(&cam, 0.0f, 0.0f,0.0f, 0.0f, 180.0f);
+    // camera starts at origin looking along -Y pitch 0, yaw 180 (so it faces -Z)
+    initCamera(&SR_cam, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f);
 
-    resize(PSH_WIN_WIDTH, PSH_WIN_HEIGHT);
+    // warmup resize
+    resize(WIN_WIDTH, WIN_HEIGHT);
 
-    return(0);
+    return 0;
 }
 
 void printGLInfo(void)
 {
-    // Code
-    fprintf(gpFile, "OpenGL Vendor: %s\n", glGetString(GL_VENDOR));
-    fprintf(gpFile, "OpenGL Renderer: %s\n", glGetString(GL_RENDERER)); // Driver chi identity
-    fprintf(gpFile, "OpenGL Version: %s\n", glGetString(GL_VERSION));
+    // code
+    fprintf(SR_gpFile, "OpenGL Vendor: %s\n", glGetString(GL_VENDOR));
+    fprintf(SR_gpFile, "OpenGL Renderer: %s\n", glGetString(GL_RENDERER));
+    fprintf(SR_gpFile, "OpenGL Version: %s\n\n", glGetString(GL_VERSION));
 }
 
 void resize(int width, int height)
 {
-    // Code
+    // code
     if (height <= 0)
     {
-        height = 1; // in future while calculating perspective we need to divide with 2
+        height = 1; // in future while calculating perspective we will devide by height so to avoid divide by zero infinity
     }
 
+    // to match left top of viewport to window
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
-    glMatrixMode(GL_PROJECTION); // OpenGL function
+    // width and height are of size_t type varibales so we typecasted to GLsizei
+
+    glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
 
-    // Perspective Projection - Js dista ts
-    gluPerspective(
-        45.0f, //fovy (degrees as it is angle (field of view))
-        (GLfloat)width/(GLfloat)height,
-        0.1f, // near to eye
-        100.0f
-    ); 
+    // perspective projection
+    gluPerspective(45.0f,                            // angle
+                   (GLfloat)width / (GLfloat)height, // ratio of width and height
+                   0.1f,                             // near
+                   100.0f);                          // far
+                                                     // this internally calls frustum
 }
 
-void render() // disply
+void render(void)
 {
-    // Code
-    glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT); //bepth buffer clear kr with 1.0f
-    // Pyramid
+    // code
+    glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
+            GL_DEPTH_BUFFER_BIT); // clear depth buffer using previous value specified for depth buffer
+
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
-    gluLookAt(cam.eye[0], cam.eye[1], cam.eye[2], 
-        cam.target[0], cam.target[1], cam.target[2], 
-        cam.upVector[0], cam.upVector[1], cam.upVector[2]);
+    // place the eye at the free hand camera (position / look-at / up from SR_cam)
+    gluLookAt(SR_cam.eye[0], SR_cam.eye[1], SR_cam.eye[2],                 // position
+              SR_cam.target[0], SR_cam.target[1], SR_cam.target[2],        // eye
+              SR_cam.upVector[0], SR_cam.upVector[1], SR_cam.upVector[2]); // up vector
 
+    // move the cube in front of the camera and shrink it a bit from all sides
     glTranslatef(0.0f, 0.0f, -6.0f);
-    glScalef(0.75f, 0.75f, 0.75f); // cube la saglya bajune 0.25f ne small kr
+    glScalef(0.75f, 0.75f, 0.75f); // make the cube 0.25 smaller on every side
 
-    glRotatef(pshAngleCube, 1.0f, 0.0f, 0.0f);
-    glRotatef(pshAngleCube, 0.0f, 1.0f, 0.0f);
-    glRotatef(pshAngleCube, 0.0f, 0.0f, 1.0f);
+    // rotate the cube on all three axes
+    glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
+    glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+    glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
 
+    // cube
     glBegin(GL_QUADS);
-        glColor3f(1.0f, 0.0f, 0.0f);
-        glVertex3f(1.0f, 1.0f, 1.0f);
-        glVertex3f(-1.0f, 1.0f, 1.0f);
-        glVertex3f(-1.0f, -1.0f, 1.0f);
-        glVertex3f(1.0f, -1.0f, 1.0f);
 
-        // Right
-        glColor3f(0.0f, 1.0f, 0.0f);
-        glVertex3f(1.0f,  1.0f, -1.0f);
-        glVertex3f(1.0f,  1.0f,  1.0f);
-        glVertex3f(1.0f, -1.0f,  1.0f);
-        glVertex3f(1.0f, -1.0f, -1.0f);
+    // front
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex3f(1.0f, 1.0f, 1.0f);   // top-right of front
+    glVertex3f(-1.0f, 1.0f, 1.0f);  // top-left of front
+    glVertex3f(-1.0f, -1.0f, 1.0f); // bottom-left of front
+    glVertex3f(1.0f, -1.0f, 1.0f);  // bottom-right of front
 
-        // B
-        glColor3f(0.0f, 0.0f, 1.0f);
-        glVertex3f(1.0f,  1.0f, -1.0f);
-        glVertex3f(-1.0f,  1.0f, -1.0f);
-        glVertex3f(-1.0f, -1.0f, -1.0f);
-        glVertex3f(1.0f, -1.0f, -1.0f);
+    // right
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glVertex3f(1.0f, 1.0f, -1.0f);  // top-right of right
+    glVertex3f(1.0f, 1.0f, 1.0f);   // top-left of right
+    glVertex3f(1.0f, -1.0f, 1.0f);  // bottom-left of right
+    glVertex3f(1.0f, -1.0f, -1.0f); // bottom-right of right
 
-        // Left
-        glColor3f(0.0f, 1.0f, 1.0f);
-        glVertex3f(-1.0f,  1.0f,  1.0f);
-        glVertex3f(-1.0f,  1.0f, -1.0f);
-        glVertex3f(-1.0f, -1.0f, -1.0f);
-        glVertex3f(-1.0f, -1.0f, 1.0f);
+    // back
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glVertex3f(1.0f, 1.0f, -1.0f);   // top-right of back
+    glVertex3f(-1.0f, 1.0f, -1.0f);  // top-left of back
+    glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of back
+    glVertex3f(1.0f, -1.0f, -1.0f);  // bottom-right of back
 
-        // top	
-        glColor3f(1.0f, 0.0f, 1.0f);			 
-        glVertex3f(1.0f,  1.0f, -1.0f);	
-        glVertex3f(-1.0f,  1.0f, -1.0f);	
-        glVertex3f(-1.0f,  1.0f,  1.0f);
-        glVertex3f(1.0f,  1.0f,  1.0f);
-						 
-	    // bottom	
-        glColor3f(1.0f, 1.0f, 0.0f);        
-        glVertex3f(1.0f, -1.0f,  1.0f);
-        glVertex3f(-1.0f, -1.0f,  1.0f);
-        glVertex3f(-1.0f, -1.0f, -1.0f);
-        glVertex3f(1.0f, -1.0f, -1.0f);
+    // left
+    glColor3f(0.0f, 1.0f, 1.0f);
+    glVertex3f(-1.0f, 1.0f, 1.0f);   // top-right of left
+    glVertex3f(-1.0f, 1.0f, -1.0f);  // top-left of left
+    glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of left
+    glVertex3f(-1.0f, -1.0f, 1.0f);  // bottom-right of left
+
+    // top
+    glColor3f(1.0f, 0.0f, 1.0f);
+    glVertex3f(1.0f, 1.0f, -1.0f);  // top-right of top
+    glVertex3f(-1.0f, 1.0f, -1.0f); // top-left of top
+    glVertex3f(-1.0f, 1.0f, 1.0f);  // bottom-left of top
+    glVertex3f(1.0f, 1.0f, 1.0f);   // bottom-right of top
+
+    // bottom
+    glColor3f(1.0f, 1.0f, 0.0f);
+    glVertex3f(1.0f, -1.0f, 1.0f);   // top-right of bottom
+    glVertex3f(-1.0f, -1.0f, 1.0f);  // top-left of bottom
+    glVertex3f(-1.0f, -1.0f, -1.0f); // bottom-left of bottom
+    glVertex3f(1.0f, -1.0f, -1.0f);  // bottom-right of bottom
 
     glEnd();
 
-    // Do double buffering
-    SwapBuffers(ghdc);
+    // do double buffering
+    SwapBuffers(SR_ghdc);
 }
 
-void update()
+void update(void)
 {
     void updateMouseCamera(void);
-    // Code
 
-    pshAngleCube = pshAngleCube + 0.1f;
-    if (pshAngleCube >= 360.0f)
+    // code
+    // keep rotating the cube a little every frame
+    angleCube = angleCube + 0.1f;
+    if (angleCube >= 360.0f)
     {
-        pshAngleCube = 0.0f;
+        angleCube = 0.0f; // put it back so the value never grows big
     }
 
+    // move the camera from mouse and keyboard
     updateMouseCamera();
-    updateCamers(&cam);
+    updateCamers(&SR_cam);
 }
 
 void updateMouseCamera(void)
 {
     static BOOL firstEnableFrame = TRUE;
-    if (!gbMouseControl && bActiveWindow)
+
+    // only when mouse camera is ON (right click) and our window is active
+    if (!SR_bMouseControl && SR_bActiveWindow)
     {
         POINT mousePos;
         POINT center;
         RECT rc;
 
-        if (!GetClientRect(psh_ghwnd, &rc))
+        if (!GetClientRect(SR_ghwnd, &rc))
         {
             return;
         }
 
-        center.x = (rc.right - rc.left)/2;
-        center.y = (rc.bottom - rc.top)/2;
+        // center of the client area in window coordinates
+        center.x = (rc.right - rc.left) / 2;
+        center.y = (rc.bottom - rc.top) / 2;
 
-        if (!ClientToScreen(psh_ghwnd, &center))
+        if (!ClientToScreen(SR_ghwnd, &center))
         {
             return;
         }
 
+        // first frame only parks the cursor at the center,
+        // otherwise that big jump would rotate the camera once
         if (firstEnableFrame)
         {
             SetCursorPos(center.x, center.y);
@@ -553,21 +616,22 @@ void updateMouseCamera(void)
         int deltaY = mousePos.y - center.y;
 
         // mouse sensetivity in degree per pixel
-
         const float sensitivity = 0.1f;
-        cam.yaw = cam.yaw - (float)deltaX * sensitivity;
-        cam.pitch = cam.pitch - (float)deltaY * sensitivity;
+        SR_cam.yaw = SR_cam.yaw - (float)deltaX * sensitivity;
+        SR_cam.pitch = SR_cam.pitch - (float)deltaY * sensitivity;
 
-        //privent camera from fliping
-        if (cam.pitch > 89.0f)
+        // privent camera from fliping (pitch stops just before straight up/down)
+        if (SR_cam.pitch > 89.0f)
         {
-            cam.pitch = 89.0f;
+            SR_cam.pitch = 89.0f;
         }
 
-        if (cam.pitch < -89.0f)
+        if (SR_cam.pitch < -89.0f)
         {
-            cam.pitch = -89.0f;
+            SR_cam.pitch = -89.0f;
         }
+
+        // put the cursor back to the center so we always measure the next movement
         SetCursorPos(center.x, center.y);
     }
     else
@@ -576,49 +640,56 @@ void updateMouseCamera(void)
     }
 }
 
-void unInitialize()
+void uninitialise(void)
 {
-    // Code
-    // if exiting in fullcreen first restore then proceed
-    if (bFullscreen == TRUE)
+    // code
+    // if exiting in fullscreen first restore then proceed
+    if (SR_bFullscreen == TRUE)
     {
-        ToggleFullscreen();
-        bFullscreen = FALSE;
+        toggleFullscreen();
+        SR_bFullscreen = FALSE;
     }
 
-    // Destroy window
-    // First check the current context and if it is then un make it
-
-    if (wglGetCurrentContext() == ghrc)
+    // first check the current context and if it is then unmake it
+    if (wglGetCurrentContext() == SR_ghrc)
     {
         wglMakeCurrent(NULL, NULL);
     }
 
-    // Now destroy the rendering context
-    if (ghrc)
+    // now destroy the rendering context
+    if (SR_ghrc)
     {
-        wglDeleteContext(ghrc);
-        ghrc = NULL;
+        wglDeleteContext(SR_ghrc);
+        SR_ghrc = NULL;
     }
 
     // release the device context
-    if (ghdc)
+    if (SR_ghdc)
     {
-        ReleaseDC(psh_ghwnd, ghdc);
-        ghdc = NULL;
+        ReleaseDC(SR_ghwnd, SR_ghdc);
+        SR_ghdc = NULL;
     }
 
-    if (psh_ghwnd)
+    // destroy window
+    if (SR_ghwnd)
     {
-        DestroyWindow(psh_ghwnd);
-        psh_ghwnd = NULL;
+        DestroyWindow(SR_ghwnd);
+        SR_ghwnd = NULL;
     }
 
-    // close of file
-    if (gpFile)
+    // close log file
+    if (SR_gpFile)
     {
-        fprintf(gpFile, "PSH: Program terminated successfully!!!\n");
-        fclose(gpFile);
-        gpFile = NULL;
+        fprintf(SR_gpFile, "\nSSR: Program successfully terminated.\n");
+        fclose(SR_gpFile);
+        SR_gpFile = NULL;
+    }
+
+    // close spline data file
+    if (SR_gpSplineData)
+    {
+        fprintf(SR_gpSplineData, "\nSSR: Program successfully terminated.\n");
+        fclose(SR_gpSplineData);
+        SR_gpSplineData = NULL;
     }
 }

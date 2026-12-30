@@ -147,11 +147,11 @@ static void initCamera(Camera *cam, float posX, float posY, float posZ, float pi
 
 static void recordCamersPos(const Camera *cam)
 {
-    if (gpSplineData != NULL)
+    if (SR_gpSplineData != NULL)
     {
-        fprintf(gpSplineData, "\neyeX: %f eyeY: %f eyeZ: %f\n", cam->eye[0], cam->eye[1], cam->eye[2]);
-        fprintf(gpSplineData, "\nPitch: %f yaw: %f\n", cam->pitch, cam->yaw);
-        fflush(gpSplineData);
+        fprintf(SR_gpSplineData, "\neyeX: %f eyeY: %f eyeZ: %f\n", cam->eye[0], cam->eye[1], cam->eye[2]);
+        fprintf(SR_gpSplineData, "\nPitch: %f yaw: %f\n", cam->pitch, cam->yaw);
+        fflush(SR_gpSplineData);
     }
 }
 

@@ -1,1 +1,4 @@
-PSH: Program started successfully !!!
+SSR: Program successfully started.
+
+
+SSR: Program successfully terminated.
