@@ -715,13 +715,6 @@ void resize(int width, int height)
 													 // this internally calls frustum
 }
 
-GLfloat buzzPulse(GLfloat e, GLfloat from, GLfloat to)
-{
-	if (e < from || e > to)
-		return 0.0f;
-	return sinf(3.14159265f * (e - from) / (to - from));
-}
-
 void render(void)
 {
 	// function declarations
@@ -733,7 +726,6 @@ void render(void)
 	void drawMonitor();
 	void drawPhone();
 	void drawChair();
-	GLfloat buzzPulse(GLfloat, GLfloat, GLfloat);
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
@@ -794,20 +786,8 @@ void render(void)
 	LONG msLeft = (LONG)(msgVibeUntil - GetTickCount());
 	if (msLeft > 0)
 	{
-		GLfloat t = (GLfloat)GetTickCount() * 0.001f;
-		GLfloat el = 420.0f - (GLfloat)msLeft; // ms since the buzz started
-
-		GLfloat env = buzzPulse(el, 0.0f, 150.0f) + buzzPulse(el, 270.0f, 420.0f);
-
-		GLfloat motor = sinf(t * 75.0f) + 0.5f * sinf(t * 160.0f);
-		GLfloat shakeYaw = 0.30f * motor * env;
-		GLfloat shakeRoll = 0.15f * sinf(t * 110.0f + 1.7f) * env;
-
-		// rotate around the phone itself (pivot = phone's own spot)
-		glTranslatef(2.90f, 2.0f, 1.15f);
-		glRotatef(shakeYaw, 0.0f, 1.0f, 0.0f);
-		glRotatef(shakeRoll, 0.0f, 0.0f, 1.0f);
-		glTranslatef(-2.90f, -2.0f, -1.15f);
+		GLfloat t = (GLfloat)GetTickCount();
+		glTranslatef(0.0025f * sinf(t * 0.05f), 0.0f, 0.0025f * sinf(t * 0.07f));
 	}
 	drawPhone();
 	glPopMatrix();
