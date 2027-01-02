@@ -779,40 +779,25 @@ void renderRiver()
 {
 	glColor3f(0.0f, 0.5f, 0.5f);
 
-	// near part of the ground
+	// near part of the ground (bank closer to the camera)
 	glBegin(GL_QUADS);
-	// front
 	glColor4f(0.0f, 0.0f, 0.2f, 0.5f);
+	// front
 	glVertex3f(100.0f, -1.0f, 20.0f);  // top-right of front
 	glVertex3f(-100.0f, -1.0f, 20.0f); // top-left of front
 	glVertex3f(-100.0f, -3.0f, 20.0f); // bottom-left of front
 	glVertex3f(100.0f, -3.0f, 20.0f);  // bottom-right of front
 
-	// right
-	glColor3f(0.0f, 1.0f, 0.0f);
-	glVertex3f(1.0f, -1.0f, -1.0f); // top-right of right
-	glVertex3f(1.0f, -1.0f, 20.0f); // top-left of right
-	glVertex3f(1.0f, -3.0f, 20.0f); // bottom-left of right
-	glVertex3f(1.0f, -3.0f, -1.0f); // bottom-right of right
-
 	// back
-	glColor3f(0.0f, 0.0f, 0.2f);
-	glVertex3f(100.0f, -1.0f, -1.0f);  // top-right of back
-	glVertex3f(-100.0f, -1.0f, -1.0f); // top-left of back
-	glVertex3f(-100.0f, -3.0f, -1.0f); // bottom-left of back
-	glVertex3f(100.0f, -3.0f, -1.0f);  // bottom-right of back
-
-	// left
-	glColor3f(0.0f, 1.0f, 1.0f);
-	glVertex3f(-1.0f, -1.0f, 1.0f);	 // top-right of left
-	glVertex3f(-1.0f, -1.0f, -1.0f); // top-left of left
-	glVertex3f(-1.0f, -3.0f, -1.0f); // bottom-left of left
-	glVertex3f(-1.0f, -3.0f, 10.0f); // bottom-right of left
+	glVertex3f(100.0f, -1.0f, 3.5f);  // top-right of back
+	glVertex3f(-100.0f, -1.0f, 3.5f); // top-left of back
+	glVertex3f(-100.0f, -3.0f, 3.5f); // bottom-left of back
+	glVertex3f(100.0f, -3.0f, 3.5f);  // bottom-right of back
 
 	// top
 	glColor3f(0.18f, 0.55f, 0.18f);
-	glVertex3f(100.0f, -1.0f, -1.0f);  // top-right of top
-	glVertex3f(-100.0f, -1.0f, -1.0f); // top-left of top
+	glVertex3f(100.0f, -1.0f, 3.5f);   // top-right of top
+	glVertex3f(-100.0f, -1.0f, 3.5f);  // top-left of top
 	glVertex3f(-100.0f, -1.0f, 20.0f); // bottom-left of top
 	glVertex3f(100.0f, -1.0f, 20.0f);  // bottom-right of top
 
@@ -820,13 +805,14 @@ void renderRiver()
 	glColor3f(1.0f, 1.0f, 0.0f);
 	glVertex3f(100.0f, -3.0f, 20.0f);  // top-right of bottom
 	glVertex3f(-100.0f, -3.0f, 20.0f); // top-left of bottom
-	glVertex3f(-100.0f, -3.0f, -1.0f); // bottom-left of bottom
-	glVertex3f(100.0f, -3.0f, -1.0f);  // bottom-right of bottom
+	glVertex3f(-100.0f, -3.0f, 3.5f);  // bottom-left of bottom
+	glVertex3f(100.0f, -3.0f, 3.5f);   // bottom-right of bottom
 
 	glEnd();
 
 	// far part of the ground
-	glTranslatef(0.0f, 0.0f, -20.0f);
+	glPushMatrix();
+	glTranslatef(0.0f, 0.0f, -24.5f);
 	glBegin(GL_QUADS);
 	// front
 	glColor4f(0.0f, 0.5f, 1.0f, 0.5f);
@@ -857,6 +843,7 @@ void renderRiver()
 	glVertex3f(-1.0f, -10.0f, 10.0f); // bottom-right of left
 
 	// top
+	// this is where farm will go
 	glColor3f(0.18f, 0.55f, 0.18f);
 	glVertex3f(1100.0f, -1.0f, -50.0f);	 // top-right of top
 	glVertex3f(-1100.0f, -1.0f, -50.0f); // top-left of top
@@ -871,6 +858,16 @@ void renderRiver()
 	glVertex3f(100.0f, -10.0f, -1.0f);	// bottom-right of bottom
 
 	glEnd();
+	glPopMatrix();
+
+	// 	WATER
+	glBegin(GL_QUADS);
+	glColor4f(0.0f, 0.45f, 0.75f, 0.8f);
+	glVertex3f(100.0f, -1.2f, 3.5f);
+	glVertex3f(-100.0f, -1.2f, 3.5f);
+	glVertex3f(-100.0f, -1.2f, -14.5f);
+	glVertex3f(100.0f, -1.2f, -14.5f);
+	glEnd();
 }
 
 void renderBridge()
@@ -882,26 +879,27 @@ void renderBridge()
 	// Bridge road
 	glBegin(GL_QUADS);
 	glColor3f(0.25f, 0.25f, 0.25f);
-	glVertex3f(10.0f, -0.99f, -70.0f);
-	glVertex3f(-10.0f, -0.99f, -70.0f);
+	glVertex3f(10.0f, -0.99f, -75.0f);
+	glVertex3f(-10.0f, -0.99f, -75.0f);
 	glVertex3f(-10.0f, -0.99f, 20.0f);
 	glVertex3f(10.0f, -0.99f, 20.0f);
 
 	// Road side stripes
 	glColor3f(1.0f, 1.0f, 1.0f);
-	glVertex3f(-8.5f, -0.98f, -70.0f);
-	glVertex3f(-9.0f, -0.98f, -70.0f);
+	glVertex3f(-8.5f, -0.98f, -75.0f);
+	glVertex3f(-9.0f, -0.98f, -75.0f);
 	glVertex3f(-9.0f, -0.98f, 20.0f);
 	glVertex3f(-8.5f, -0.98f, 20.0f);
 
-	glVertex3f(8.5f, -0.98f, -70.0f);
-	glVertex3f(9.0f, -0.98f, -70.0f);
+	glVertex3f(8.5f, -0.98f, -75.0f);
+	glVertex3f(9.0f, -0.98f, -75.0f);
 	glVertex3f(9.0f, -0.98f, 20.0f);
 	glVertex3f(8.5f, -0.98f, 20.0f);
 
 	glEnd();
 
 	glPushMatrix();
+	glTranslatef(0.0f, 0.0f, 5.5f);
 	renderBridgeSides();
 	// this was code for top section of bridge side
 	// glScalef(0.75f, 0.75f, 0.75f);
@@ -910,7 +908,7 @@ void renderBridge()
 	glPopMatrix();
 
 	glPushMatrix();
-	glTranslatef(21.0f, 0.0f, 0.0f);
+	glTranslatef(21.0f, 0.0f, 5.5f);
 	renderBridgeSides();
 	// this was code for top section of bridge side
 	// glScalef(0.75f, 0.75f, 0.75f);
