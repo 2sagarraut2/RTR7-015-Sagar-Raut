@@ -72,6 +72,10 @@ BOOL isMessageReceived = 0;
 DWORD msgVibeUntil = 0;
 DWORD msgLightUntil = 0;
 
+// night -> morning sky (renderBackdrop)
+DWORD SR_dwSunriseStart = 0; // tick sunrise began (0 = still night)
+GLfloat SR_fDayLight = 0.0f; // sky fade: 0 = night, 1 = full morning
+
 // Entery point function
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
 {
@@ -419,6 +423,19 @@ LRESULT CALLBACK WndProc(HWND SR_hwnd, UINT SR_iMsg, WPARAM wParam, LPARAM lPara
 			msgLightUntil = now + 10000;
 			break;
 		}
+
+		// sky time of day
+		case 'S':
+		case 's':
+			// start the sunrise - sky fades night -> morning over 10 s
+			SR_dwSunriseStart = GetTickCount();
+			break;
+		case 'N':
+		case 'n':
+			// back to night
+			SR_dwSunriseStart = 0;
+			SR_fDayLight = 0.0f;
+			break;
 		}
 		break;
 	case WM_CLOSE:
@@ -726,10 +743,13 @@ void render(void)
 	void drawMonitor();
 	void drawPhone();
 	void drawChair();
+	void renderBackdrop();
 
 	// code
 	glClear(GL_COLOR_BUFFER_BIT | // here we clear screen for which blue color was previously selected
 			GL_DEPTH_BUFFER_BIT); // clear depth buffer using previous value specified for depth buffer
+
+	renderBackdrop();
 
 	ImGui_ImplOpenGL3_NewFrame();											   // check updated OpenGL seetings for every loop like current color, blend or not, which matrix, depth enable or not
 	ImGui_ImplWin32_NewFrame();												   // Render Windows Data for every loop
@@ -1096,6 +1116,78 @@ void drawBox(GLfloat x1, GLfloat y1, GLfloat z1, GLfloat x2, GLfloat y2, GLfloat
 	glVertex3f(x1, y1, z2);
 
 	glEnd();
+}
+
+void renderBackdrop()
+{
+	GLboolean depthWasOn = glIsEnabled(GL_DEPTH_TEST);
+	GLboolean lightingWasOn = glIsEnabled(GL_LIGHTING);
+	GLboolean cullWasOn = glIsEnabled(GL_CULL_FACE);
+
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_CULL_FACE);
+
+	// switch to a 2D projection that covers the whole screen
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	glOrtho(0.0, 1.0, 0.0, 1.0, -1.0, 1.0);
+
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	//	sky color: three-stop lerp night -> dawn -> morning
+	GLfloat t = SR_fDayLight;
+	GLfloat r, g, b;
+
+	if (t <= 0.5f)
+	{
+		GLfloat k = t * 2.0f;
+		r = 0.01f + (0.55f - 0.01f) * k;
+		g = 0.01f + (0.45f - 0.01f) * k;
+		b = 0.04f + (0.50f - 0.04f) * k;
+	}
+	else
+	{
+		// dawn -> morning blue (0.55, 0.72, 0.92)
+		GLfloat k = (t - 0.5f) * 2.0f;
+		r = 0.55f + (0.55f - 0.55f) * k;
+		g = 0.45f + (0.72f - 0.45f) * k;
+		b = 0.50f + (0.92f - 0.50f) * k;
+	}
+
+	// warm horizon: strongest at mid-dawn (k = 0), gone at night & noon
+	GLfloat dawnGlow = 1.0f - fabsf(2.0f * t - 1.0f);
+	GLfloat br = r + (1.00f - r) * 0.60f * dawnGlow; // bottom vertex color
+	GLfloat bg = g + (0.70f - g) * 0.60f * dawnGlow; // (orange sunrise glow)
+	GLfloat bb = b + (0.45f - b) * 0.60f * dawnGlow;
+
+	glBegin(GL_QUADS);
+	glColor3f(r, g, b); // top-left - plain sky
+	glVertex2f(0.0f, 1.0f);
+	glColor3f(r, g, b); // top-right - plain sky
+	glVertex2f(1.0f, 1.0f);
+	glColor3f(br, bg, bb); // bottom-right - warm horizon
+	glVertex2f(1.0f, 0.0f);
+	glColor3f(br, bg, bb); // bottom-left - warm horizon
+	glVertex2f(0.0f, 0.0f);
+	glEnd();
+
+	// restore matrices
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+
+	// restore state
+	if (depthWasOn)
+		glEnable(GL_DEPTH_TEST);
+	if (lightingWasOn)
+		glEnable(GL_LIGHTING);
+	if (cullWasOn)
+		glEnable(GL_CULL_FACE);
 }
 
 void renderFloorAndWalls()
@@ -1566,6 +1658,14 @@ void renderChairLegs()
 
 void update(void)
 {
+	// sky time-of-day fade: 10 s after sunrise started ease night -> morning
+	if (SR_dwSunriseStart != 0)
+	{
+		GLfloat t = (GLfloat)(GetTickCount() - SR_dwSunriseStart) / 10000.0f;
+		if (t > 1.0f)
+			t = 1.0f;
+		SR_fDayLight = t * t * (3.0f - 2.0f * t); // smoothstep
+	}
 
 	if (isMessageReceived && (LONG)(msgLightUntil - GetTickCount()) <= 0)
 		isMessageReceived = FALSE;
